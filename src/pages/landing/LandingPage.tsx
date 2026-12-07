@@ -23,9 +23,9 @@ export function LandingPage({ sky }: { sky: LiveSky }) {
         onShowComingUp={() => scrollToSection(comingUp.current)}
         onShowHowItWorks={() => scrollToSection(howItWorks.current)}
       />
-      <ComingUp ref={comingUp} items={items} isExample={isExample} />
       <HowItWorks ref={howItWorks} />
-      <section className="end">
+      <ComingUp ref={comingUp} items={items} isExample={isExample} />
+      <section className="landing-cta">
         <h2>Your group chat can stop arguing now.</h2>
         <div className="row">
           <a className="btn warm" href={startLink}>
