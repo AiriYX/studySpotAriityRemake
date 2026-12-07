@@ -1,0 +1,10 @@
+/* Stops all movement for people who ask their device for less of it. */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

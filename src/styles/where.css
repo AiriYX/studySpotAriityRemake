@@ -1,0 +1,421 @@
+/* Step 2: the map, place search and voting. */
+
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 40px;
+  align-items: stretch;
+}
+
+aside {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+aside > .wide {
+  margin-top: auto;
+  min-height: 56px;
+  border-radius: 28px;
+}
+
+.suggest {
+  position: relative;
+}
+
+.suggest label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.field {
+  position: relative;
+}
+
+.field svg {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  pointer-events: none;
+}
+
+.field input {
+  padding-left: 45px;
+  border-radius: 26px;
+  min-height: 52px;
+}
+
+.suggest ul {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1.5px var(--line),
+    0 12px 30px #174b4c2b;
+}
+
+.suggest li button {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 14px;
+  text-align: left;
+}
+
+.suggest li button:hover {
+  background: var(--blue);
+}
+
+.suggest li b,
+.suggest li span {
+  display: block;
+  line-height: 1.35;
+}
+
+.suggest li span {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.suggest .own {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.suggest .own svg {
+  flex: none;
+}
+
+.suggest .note {
+  padding: 8px 12px;
+  font-size: 15px;
+}
+
+.voter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.voter select {
+  background: #e6f2fa;
+}
+
+.mapcard {
+  position: sticky;
+  top: 20px;
+  align-self: start;
+  overflow: hidden;
+  height: clamp(440px, calc(100svh - 200px), 700px);
+  display: grid;
+}
+
+.map {
+  position: relative;
+  overflow: hidden;
+  background: #faf6e9;
+  isolation: isolate;
+}
+
+.map .canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.pins {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.at {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.pin {
+  position: absolute;
+  left: -17px;
+  top: -35px;
+  display: flex;
+  align-items: center;
+  padding: 5px; /* keeps the small pin easy to tap */
+  pointer-events: auto;
+}
+
+.pin svg {
+  flex: none;
+  width: 24px;
+  fill: var(--green);
+  transform-origin: 50% 100%;
+  transition: transform 0.2s;
+}
+
+.pin.on svg {
+  fill: #e9801a;
+  transform: scale(1.25);
+}
+
+.pin span {
+  margin: -6px 0 0 5px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  background: #fffbefeb;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.crowded .pin:not(:hover, :focus-visible) span {
+  display: none;
+}
+
+.pin.on span {
+  background: var(--green);
+  color: var(--ivory);
+}
+
+.zoom {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  z-index: 3;
+  display: grid;
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--ivory);
+}
+
+.zoom button {
+  width: 44px;
+  height: 42px;
+  font-size: 22px;
+}
+
+.zoom button:hover {
+  background: var(--blue);
+}
+
+.mapfail {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px 60px;
+  text-align: center;
+}
+
+.maplibregl-ctrl-attrib {
+  font:
+    11px Poppins,
+    sans-serif;
+}
+
+.add {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  z-index: 4;
+  display: grid;
+  gap: 10px;
+  width: min(280px, calc(100% - 84px));
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--ivory);
+}
+
+.add .btn {
+  padding: 0 20px;
+  min-height: 46px;
+}
+
+.cross {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  width: 44px;
+  height: 44px;
+  margin: -22px;
+  pointer-events: none;
+  background:
+    linear-gradient(#d7520a 0 0) center / 4px 100% no-repeat,
+    linear-gradient(#d7520a 0 0) center / 100% 4px no-repeat;
+}
+
+.warn {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 18px;
+  border-radius: 20px;
+  background: var(--green);
+  color: var(--ivory);
+}
+
+.warn > svg {
+  flex: none;
+  color: var(--mid);
+}
+
+.warn b,
+.warn span {
+  display: block;
+}
+
+.warn button {
+  text-align: left;
+  min-height: 30px;
+  color: #ffc477;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.spots {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.spots li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 14px;
+  padding: 10px 14px;
+  border-radius: 20px;
+}
+
+.spots li:hover {
+  background: #f6f0dc;
+}
+
+.spots .on,
+.spots .on:hover {
+  background: var(--blue);
+}
+
+.name {
+  text-align: left;
+}
+
+.name b,
+.name span {
+  display: block;
+}
+
+.name span {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.meter {
+  display: block;
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 3px;
+  background: #174b4c1f;
+  overflow: hidden;
+}
+
+.meter i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--green);
+  transition: width 0.3s;
+}
+
+.vote {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 60px;
+  height: 44px;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+
+.vote[aria-pressed='true'] svg {
+  animation: pop-in 0.35s cubic-bezier(0.3, 2.2, 0.5, 1);
+  fill: #d7520a;
+  stroke: #d7520a;
+}
+
+.backers {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.backers .pal {
+  width: 26px;
+}
+
+.more {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 18px;
+  font-size: 14px;
+}
+
+.more a,
+.more button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+aside .fine {
+  text-align: center;
+}
+
+@media (max-width: 960px) {
+  .two {
+    grid-template-columns: minmax(0, 1fr) 290px;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 740px) {
+  .zoom {
+    display: none;
+  }
+
+  .two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mapcard {
+    position: relative;
+    top: 0;
+    height: 360px;
+  }
+}

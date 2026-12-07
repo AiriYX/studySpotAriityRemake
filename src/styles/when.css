@@ -1,0 +1,442 @@
+/* Step 1: the calendar and best times. */
+
+.crew {
+  min-height: 42px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+
+.page-when main {
+  max-width: 1060px;
+}
+
+.cal {
+  padding: 18px 24px;
+  font-size: 14px;
+}
+
+.bar,
+.len {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.weeks-nav {
+  display: flex;
+  align-items: center;
+}
+
+.weeks-nav span {
+  min-width: 104px;
+  text-align: center;
+}
+
+.tip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+
+.tip .pal {
+  width: 30px;
+  flex: none;
+}
+
+.tip select,
+.voter select {
+  min-height: 42px;
+  border: 0;
+  border-radius: 21px;
+  padding: 0 12px;
+}
+
+.tip select {
+  font-size: 14px;
+  min-height: 36px;
+  padding: 0 30px 0 14px;
+  appearance: none;
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23174B4C' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E")
+    no-repeat right 13px center;
+}
+
+.cal .icon {
+  width: 36px;
+  height: 36px;
+}
+
+.cal .weeks-nav {
+  margin-left: 0;
+}
+
+.plain {
+  background: #fff;
+  color: var(--green);
+  min-height: 36px;
+  padding: 0 16px;
+  margin-left: auto;
+}
+
+.plain:hover {
+  background: var(--blue);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 46px repeat(7, minmax(0, 1fr));
+  grid-template-rows: auto repeat(13, 25px);
+  --lane: 14px;
+  --edge: 4px;
+  --round: 8px;
+  column-gap: 10px;
+  margin: 14px 0 16px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.day {
+  text-align: center;
+  line-height: 1.2;
+  padding-bottom: 6px;
+}
+
+.day span {
+  display: block;
+  font-size: 12px;
+}
+
+.day b {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 14px;
+  font-size: 15px;
+}
+
+.day.on b {
+  background: var(--green);
+  color: var(--ivory);
+}
+
+.hour {
+  padding-top: 3px;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.track {
+  border-radius: 11px;
+  background: var(--ivory);
+}
+
+.heat {
+  display: grid;
+  place-items: center;
+  margin: 1.5px var(--edge) 1.5px var(--lane);
+  border-radius: var(--round);
+  transition: background 0.15s;
+}
+
+.heat {
+  overflow: hidden;
+}
+
+.face {
+  width: 34px;
+  max-height: 90%;
+}
+
+.lane {
+  justify-self: start;
+  width: 6px;
+  margin: 1.5px 0 1.5px 4px;
+  border-radius: 3px;
+  background: var(--green);
+}
+
+.grid button {
+  position: relative;
+  z-index: 1;
+  touch-action: none;
+  cursor: cell;
+  border-radius: 10px;
+}
+
+/* The hover line hugs the block itself, not the whole column. */
+@media (hover: hover) {
+  .grid button:not(.past):hover::before {
+    content: '';
+    position: absolute;
+    inset: 1.5px var(--edge) 1.5px var(--lane);
+    border: 1px solid #174b4c80;
+    border-radius: var(--round);
+  }
+}
+
+.grid .past {
+  cursor: default;
+  background: repeating-linear-gradient(135deg, #174b4c12 0 2px, transparent 2px 8px);
+  border-radius: 0;
+}
+
+.session {
+  z-index: 2;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin: 1.5px var(--edge) 1.5px var(--lane);
+  border-radius: var(--round);
+  background: var(--green);
+  color: var(--ivory);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  animation: pop-in 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.session svg {
+  flex: none;
+  color: var(--orange);
+}
+
+.heat .face {
+  animation: pop-in 0.45s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+.chosen {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 18px;
+  border-radius: 6px;
+  background: var(--green);
+  color: var(--orange);
+}
+
+.legend .mini {
+  margin-left: 20px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.mini {
+  width: 6px;
+  height: 18px;
+  border-radius: 3px;
+  background: var(--green);
+}
+
+.scale {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.scale i {
+  width: 26px;
+  height: 18px;
+  border-radius: 6px;
+}
+
+.ripe {
+  display: grid;
+  place-items: center;
+  background: var(--orange);
+}
+
+.ripe .face {
+  width: 18px;
+}
+
+.range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 20px;
+}
+
+.best {
+  margin-top: 40px;
+}
+
+.best .bar {
+  justify-content: start;
+  gap: 12px 20px;
+}
+
+.best .bar .text {
+  margin-left: auto;
+}
+
+.best > .btn {
+  display: flex;
+  width: max-content;
+  margin: 24px 0 0 auto;
+}
+
+.best h2 {
+  font-size: 20px;
+}
+
+.best .switch button {
+  min-height: 34px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+.best .switch {
+  background: #e6f2fa;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.option {
+  text-align: left;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: #f6f0dc;
+  transition: background 0.15s;
+}
+
+.option:hover {
+  background: #e6f2fa;
+}
+
+.option[aria-pressed='true'] {
+  background: var(--blue);
+  box-shadow: inset 0 0 0 2px var(--green);
+}
+
+.option b {
+  display: block;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+
+.option > span,
+.option em {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-style: normal;
+}
+
+.option > span {
+  justify-content: space-between;
+  min-height: 32px;
+}
+
+.option .faces .pal {
+  width: 21px;
+}
+
+@media (max-width: 960px) {
+  .cal {
+    padding: 16px 14px;
+  }
+
+  .grid {
+    column-gap: 6px;
+  }
+
+  .options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 740px) {
+  .cal {
+    padding: 14px 10px;
+    border-radius: 22px;
+  }
+
+  .grid {
+    grid-template-columns: 38px repeat(7, minmax(0, 1fr));
+    grid-template-rows: auto repeat(13, 30px);
+    --lane: 8px;
+    --edge: 2px;
+    column-gap: 4px;
+  }
+
+  .face {
+    width: 26px;
+  }
+
+  .lane {
+    width: 4px;
+    margin-left: 2px;
+  }
+
+  .plain,
+  .tip select {
+    min-height: 42px;
+  }
+
+  .tip select {
+    font-size: 16px;
+  }
+
+  .session span {
+    display: none;
+  }
+
+  .legend .mini {
+    margin-left: 10px;
+  }
+
+  .plain {
+    margin-left: 0;
+  }
+
+  .best > .btn {
+    width: 100%;
+  }
+
+  .range {
+    margin-left: 0;
+  }
+
+  .legend {
+    row-gap: 10px;
+  }
+
+  .option {
+    padding: 12px 13px;
+  }
+
+  .option b {
+    font-size: 16px;
+  }
+
+  .option > span {
+    font-size: 14px;
+    flex-wrap: wrap;
+  }
+
+  .hour {
+    font-size: 11px;
+  }
+}

@@ -1,0 +1,24 @@
+import type { ReactNode } from 'react';
+import { skyAt, skyStyle } from '../lib/sky';
+import { InvitationDialog } from './InvitationDialog';
+import { PlannerHeader, type Step } from './PlannerHeader';
+
+type Props = {
+  step: Step;
+  /** Paints the whole page with the sky at this hour. */
+  skyHour?: number;
+  children: ReactNode;
+};
+
+/** The frame around the When, Where and Decide pages. */
+export function PlannerLayout({ step, skyHour, children }: Props) {
+  const sky = skyHour === undefined ? null : skyAt(skyHour);
+  const skyClass = sky ? `page-go ${sky.isNight ? 'night' : ''}` : '';
+  return (
+    <div className={`app page-${step} ${skyClass}`} style={sky ? skyStyle(sky) : undefined}>
+      <PlannerHeader step={step} />
+      {children}
+      <InvitationDialog />
+    </div>
+  );
+}

@@ -1,0 +1,249 @@
+/* Colours, type, buttons and form fields. Everything else builds on these. */
+
+:root {
+  color-scheme: light;
+  --green: #174b4c;
+  --deep: #103a3b;
+  --blue: #cfe6f5;
+  --mid: #a9d3ee;
+  --ivory: #fffbef;
+  --orange: #f39a2e;
+  --soft: #44696a;
+  --line: #174b4c22;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+body {
+  margin: 0;
+  background: var(--ivory);
+  color: var(--green);
+  font:
+    500 16px/1.5 Poppins,
+    system-ui,
+    sans-serif;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(24px, 2.6vw, 32px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+b {
+  font-weight: 600;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 3px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 50px;
+  padding: 0 26px;
+  border-radius: 25px;
+  background: var(--green);
+  color: var(--ivory);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    transform 0.15s,
+    background 0.15s;
+}
+
+.btn:hover {
+  background: #22696a;
+  transform: translateY(-2px);
+}
+
+.btn:active {
+  transform: none;
+}
+
+.btn.pale {
+  background: var(--blue);
+  color: var(--green);
+}
+
+.btn.pale:hover {
+  background: var(--mid);
+}
+
+.btn.warm {
+  background: var(--orange);
+  color: var(--deep);
+}
+
+.btn.warm:hover {
+  background: #ffb04d;
+}
+
+.wide {
+  width: 100%;
+}
+
+.text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.text:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 21px;
+}
+
+.icon:hover:enabled {
+  background: var(--blue);
+}
+
+.icon:disabled {
+  opacity: 0.25;
+}
+
+.fine {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--soft);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  text-decoration: none;
+}
+
+.brand svg {
+  width: 38px;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+input,
+select {
+  min-height: 50px;
+  border: 1.5px solid #174b4c55;
+  border-radius: 14px;
+  padding: 0 14px;
+  background: #fff;
+  font-size: 16px;
+}
+
+input {
+  width: 100%;
+}
+
+input:disabled {
+  background: #f3ecd6;
+  border-color: transparent;
+}
+
+.switch {
+  display: flex;
+  padding: 4px;
+  border-radius: 24px;
+  background: #fff;
+}
+
+.switch button {
+  min-height: 40px;
+  padding: 0 17px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.switch [aria-pressed='true'] {
+  background: var(--green);
+  color: var(--ivory);
+}
+
+@keyframes pop-in {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+
+.btn:disabled {
+  opacity: 0.4;
+}
+
+@media (max-width: 740px) {
+  .switch button {
+    padding: 0 13px;
+  }
+}

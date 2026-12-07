@@ -1,0 +1,350 @@
+/* The citrus characters: the table they sit at, how they move and what they say. */
+
+.pal,
+.cloud {
+  display: block;
+  overflow: visible;
+}
+
+.table {
+  position: relative;
+  width: 100%;
+  margin-top: auto;
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+.stage > svg {
+  display: block;
+  overflow: visible;
+}
+
+.table > .stage {
+  display: block;
+  position: relative;
+  width: min(520px, 100%);
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.walk {
+  animation: in-left 1.5s cubic-bezier(0.3, 0.6, 0.5, 1) both;
+}
+
+.walk.right {
+  animation-name: in-right;
+}
+
+.hop {
+  animation: hop 0.5s 3;
+}
+
+.bob {
+  animation: bob 2.8s ease-in-out infinite;
+}
+
+.buddy {
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.buddy:focus-visible {
+  outline: 3px dashed var(--green);
+}
+
+.buddy text {
+  font-family: Poppins, sans-serif;
+  font-weight: 700;
+}
+
+.act {
+  transform-origin: 0 50px;
+}
+
+.shake .act {
+  animation: shake 0.12s linear infinite;
+}
+
+.sleep .act {
+  animation: snooze 3.4s ease-in-out infinite;
+}
+
+.rush .act {
+  animation:
+    rush 1.7s 0.1s ease-in-out both,
+    pant 0.35s 1.9s ease-in-out infinite;
+}
+
+.dance .act {
+  animation: dance 0.9s ease-in-out infinite;
+}
+
+.idea .act {
+  animation: jump 0.55s cubic-bezier(0.3, 0.7, 0.4, 1) 2;
+}
+
+.zzz text {
+  animation: zzz 2.6s ease-in-out infinite;
+}
+
+.zzz text:nth-child(2) {
+  animation-delay: 0.35s;
+}
+
+.zzz text:nth-child(3) {
+  animation-delay: 0.7s;
+}
+
+.dash {
+  animation: fade 1.7s 0.1s both;
+}
+
+.sweat {
+  animation: sweat 0.9s ease-in infinite;
+}
+
+.notes path {
+  animation: bob 0.9s ease-in-out infinite;
+}
+
+.notes path + path {
+  animation-delay: 0.45s;
+}
+
+.bulb {
+  animation: pop 0.4s cubic-bezier(0.3, 1.8, 0.5, 1) both;
+  transform-origin: 0 -70px;
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translate(-3px, 1px) rotate(-2deg);
+  }
+  50% {
+    transform: translate(3px, -1px) rotate(2deg);
+  }
+}
+
+@keyframes snooze {
+  0%,
+  100% {
+    transform: rotate(9deg) scale(1);
+  }
+  50% {
+    transform: rotate(12deg) scale(1.04, 0.96);
+  }
+}
+
+@keyframes rush {
+  0% {
+    transform: none;
+  }
+  12% {
+    transform: translateX(-24px) skewX(8deg);
+  }
+  48% {
+    transform: translateX(1150px) skewX(-14deg);
+  }
+  48.01% {
+    transform: translateX(-1150px) skewX(-14deg);
+  }
+  90% {
+    transform: translateX(14px) skewX(6deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes pant {
+  50% {
+    transform: scale(1.03, 0.96);
+  }
+}
+
+@keyframes dance {
+  0%,
+  100% {
+    transform: rotate(-13deg);
+  }
+  25%,
+  75% {
+    transform: translateY(-13px);
+  }
+  50% {
+    transform: rotate(13deg);
+  }
+}
+
+@keyframes jump {
+  50% {
+    transform: translateY(-26px);
+  }
+}
+
+@keyframes zzz {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: translateY(6px);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes fade {
+  0%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes sweat {
+  from {
+    transform: translateY(-5px);
+  }
+  to {
+    transform: translateY(18px);
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+.eyes {
+  animation: blink 4.2s infinite;
+  transform-origin: 0 -3px;
+}
+
+g:nth-child(even) > .walk .eyes {
+  animation-delay: 1.3s;
+}
+
+.steam {
+  animation: steam 2.6s ease-in-out infinite;
+}
+
+@keyframes in-left {
+  from {
+    transform: translateX(-900px);
+  }
+}
+
+@keyframes in-right {
+  from {
+    transform: translateX(900px);
+  }
+}
+
+@keyframes hop {
+  50% {
+    transform: translateY(-46px);
+    animation-timing-function: ease-in;
+  }
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes steam {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(3px);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translateY(-4px);
+  }
+}
+
+.bubble {
+  color: var(--green);
+}
+
+.faces {
+  display: flex;
+}
+
+.faces .pal {
+  width: 24px;
+  margin-right: -4px;
+}
+
+.faces + svg {
+  margin-left: 8px;
+}
+
+.bubble {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  translate: -50%;
+  padding: 9px 18px;
+  border-radius: 22px;
+  background: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  transform-origin: 50% 130%;
+  animation: pop-in 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: calc(100% - 1px);
+  margin-left: -8px;
+  border: 8px solid transparent;
+  border-top: 11px solid #fff;
+  border-bottom: 0;
+}
+
+.bubble.start {
+  translate: -30%;
+}
+
+.bubble.start::after {
+  left: 30%;
+}
+
+.bubble.end {
+  translate: -70%;
+}
+
+.bubble.end::after {
+  left: 70%;
+}
+
+@media (max-width: 740px) {
+  .bubble {
+    font-size: 14px;
+    padding: 7px 14px;
+  }
+}

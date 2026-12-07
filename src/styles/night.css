@@ -1,0 +1,48 @@
+/* Colour changes for when the sky is dark. */
+
+.night :focus-visible {
+  outline-color: var(--ivory);
+}
+
+.night .cloud {
+  opacity: 0.16;
+}
+
+.night .btn {
+  color: var(--green);
+}
+
+.night .btn:not(.pale) {
+  background: var(--orange);
+  color: var(--deep);
+}
+
+.night .btn:not(.pale):hover {
+  background: #ffb04d;
+}
+
+.night .sign {
+  background: #ffffff24;
+}
+
+.night .sign svg {
+  color: var(--orange);
+}
+
+.night .bubble,
+.night .switch,
+.night header nav [aria-current] {
+  color: var(--green);
+}
+
+.night header nav i {
+  color: var(--green);
+}
+
+.night header nav [aria-current] i {
+  color: var(--ivory);
+}
+
+.night header nav a:not([aria-current]):hover {
+  color: var(--green);
+}

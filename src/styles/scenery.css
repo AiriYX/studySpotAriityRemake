@@ -1,0 +1,218 @@
+/* Clouds, rain, stars, the sun slider and confetti. */
+
+.cloud {
+  position: absolute;
+  width: clamp(90px, 13vw, 190px);
+  fill: #fff;
+  opacity: 0.85;
+  animation:
+    drift 46s linear infinite,
+    float 5s ease-in-out infinite;
+}
+
+.c1 {
+  left: 8%;
+  top: 100px;
+  width: clamp(80px, 9vw, 130px);
+  animation-delay: -9s, 0s;
+}
+
+.c2 {
+  left: 72%;
+  top: 60%;
+  animation-duration: 62s, 6s;
+  animation-delay:
+    -44s,
+    -2s;
+}
+
+.c3 {
+  left: 18%;
+  top: 68%;
+  width: clamp(60px, 8vw, 110px);
+  animation-duration: 38s, 4s;
+  animation-delay:
+    -5s,
+    -1s;
+}
+
+@keyframes drift {
+  from {
+    left: 0;
+    transform: translateX(-200px);
+  }
+  to {
+    left: 0;
+    transform: translateX(100vw);
+  }
+}
+
+@keyframes float {
+  50% {
+    translate: 0 -12px;
+  }
+}
+
+.drops {
+  position: absolute;
+  inset: -140px 0 0;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='140'%3E%3Cpath d='M20 10v16M70 34v16M104 4v14M44 78v16M92 94v16M10 112v14' stroke='%234F93B8' stroke-opacity='.6' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");
+  animation: fall 1.1s linear infinite;
+}
+
+.drops.snow {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='140'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='20' cy='20' r='5'/%3E%3Ccircle cx='74' cy='48' r='4'/%3E%3Ccircle cx='104' cy='12' r='5'/%3E%3Ccircle cx='42' cy='92' r='4'/%3E%3Ccircle cx='94' cy='112' r='5'/%3E%3C/g%3E%3C/svg%3E");
+  animation-duration: 6s;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(140px);
+  }
+}
+
+.stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mask-image: radial-gradient(ellipse 48% 40% at 50% 36%, transparent 82%, #000);
+}
+
+.stars i {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff6dc;
+  animation: twinkle 3.6s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.orb {
+  --drop: 170px;
+  position: absolute;
+  z-index: 2;
+  width: 72px;
+  height: 72px;
+  margin-left: -36px;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+  box-shadow:
+    0 0 0 12px #ffd27a40,
+    0 0 0 26px #ffd27a24;
+}
+
+.orb:focus-visible {
+  outline: 3px dashed currentColor;
+  outline-offset: 6px;
+}
+
+.orb:active {
+  cursor: grabbing;
+}
+
+.orb.moon {
+  box-shadow:
+    0 0 0 12px #fff3d61c,
+    0 0 0 28px #fff3d610;
+}
+
+.orb svg {
+  display: block;
+  pointer-events: none;
+}
+
+.orb .slice {
+  animation: turn 60s linear infinite;
+}
+
+@keyframes turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.slice path {
+  transition:
+    transform 0.7s cubic-bezier(0.5, -0.5, 0.7, 1),
+    opacity 0.7s;
+}
+
+.slice .eaten {
+  transform: scale(0.1);
+  opacity: 0;
+}
+
+.campus {
+  position: absolute;
+  left: 50%;
+  bottom: 40px;
+  width: max(1600px, 100%);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti i {
+  position: absolute;
+  top: -20px;
+  width: 13px;
+  height: 13px;
+  opacity: 0;
+  animation: confetti 3s ease-in both;
+}
+
+@keyframes confetti {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(40px, 92vh) rotate(620deg);
+  }
+}
+
+.shower {
+  position: absolute;
+  inset: 44% 0 0;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 25%);
+}
+
+@media (max-width: 740px) {
+  .orb {
+    --drop: 0px;
+    width: 56px;
+    height: 56px;
+    margin-left: -28px;
+  }
+
+  .campus {
+    width: 1150px;
+  }
+
+  .c2 {
+    top: 63%;
+  }
+
+  .c3 {
+    display: none;
+  }
+}
