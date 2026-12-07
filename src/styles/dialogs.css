@@ -1,0 +1,106 @@
+/* Pop-up windows and the message at the bottom of the screen. */
+
+.big {
+  width: min(640px, calc(100vw - 32px));
+}
+
+.sheet .fine {
+  margin-top: 12px;
+}
+
+dialog {
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 28px;
+  background: var(--ivory);
+  color: var(--green);
+}
+
+dialog::backdrop {
+  background: #103a3b99;
+}
+
+.sheet {
+  position: relative;
+  padding: 28px;
+}
+
+.sheet h2 {
+  margin-bottom: 18px;
+  font-size: 26px;
+  letter-spacing: -0.03em;
+}
+
+.close {
+  position: absolute;
+  right: 18px;
+  top: 22px;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.person .pal {
+  width: 42px;
+  flex: none;
+}
+
+.sheet .row {
+  margin-top: 20px;
+}
+
+.sheet .text {
+  margin-top: 8px;
+}
+
+.joiners {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.joiners button {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 14px 6px;
+  border-radius: 20px;
+  background: #e6f2fa;
+}
+
+.joiners button:hover {
+  background: var(--blue);
+}
+
+.joiners .pal {
+  width: 62px;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  z-index: 20;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 14px 22px;
+  border-radius: 26px;
+  background: var(--deep);
+  color: var(--ivory);
+  transform: translateX(-50%);
+  visibility: hidden;
+}
+
+.toast.on {
+  visibility: visible;
+}

@@ -1,0 +1,67 @@
+/* The sign-in page. */
+
+.signin {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  min-height: 100svh;
+}
+
+.scene {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  background: var(--blue);
+  overflow: hidden;
+}
+
+.scene .brand {
+  position: relative;
+  padding: 22px max(2.5vw, 18px);
+}
+
+.signin form {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  width: min(420px, 100%);
+  margin: auto;
+  padding: 28px 20px;
+}
+
+.signin h1 {
+  margin-bottom: 16px;
+}
+
+.signin label {
+  margin-top: 8px;
+  font-size: 15px;
+}
+
+.signin .btn.wide:not(.pale) {
+  margin-top: 16px;
+}
+
+.signin .fine {
+  text-align: center;
+}
+
+.or {
+  text-align: center;
+  color: var(--soft);
+}
+
+@media (max-width: 740px) {
+  .signin {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .scene .cloud {
+    display: none;
+  }
+
+  .scene .table > .stage {
+    width: min(340px, 100%);
+  }
+}

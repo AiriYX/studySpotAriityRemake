@@ -1,0 +1,95 @@
+/* The focus room. */
+
+.focus {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: max(100svh, 680px);
+  overflow: hidden;
+}
+
+.focus nav {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 18px max(5vw, 18px);
+}
+
+.focus nav .btn {
+  justify-self: end;
+}
+
+.eaten-count {
+  font-weight: 600;
+  text-align: center;
+}
+
+.focus main {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  margin-block: auto;
+  padding: 8px 16px;
+}
+
+.focus .row,
+.dials {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.focus .table {
+  margin-top: 56px;
+}
+
+.focus .table > .stage {
+  width: min(480px, 56vh, 100%);
+}
+
+.timer {
+  position: relative;
+  width: clamp(210px, 35vh, 340px);
+}
+
+.timer .slice {
+  display: block;
+  width: 100%;
+}
+
+.timer > div {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.timer b {
+  min-width: 54%;
+  padding: 4px 14px;
+  border-radius: 40px;
+  background: var(--ivory);
+  color: var(--green);
+  font-size: clamp(34px, 5.6vh, 54px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 740px) {
+  .focus nav {
+    grid-template-columns: 1fr auto;
+  }
+
+  .eaten-count {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}

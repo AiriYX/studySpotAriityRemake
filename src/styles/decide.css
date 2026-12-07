@@ -1,0 +1,195 @@
+/* Step 3: the vote count and the final plan. */
+
+.final .c1 {
+  top: 14px;
+}
+
+.poster {
+  display: grid;
+  place-items: center;
+  min-height: 240px;
+}
+
+.poster img {
+  display: block;
+  max-width: 100%;
+  max-height: 58vh;
+  border-radius: 20px;
+}
+
+.links {
+  gap: 26px;
+}
+
+.links .text {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.tally {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 12px;
+  padding-top: clamp(18px, 5vh, 56px);
+  text-align: center;
+}
+
+.tally h1 {
+  font-size: clamp(32px, 4.6vw, 56px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.tally ol {
+  list-style: none;
+  width: min(760px, 100%);
+  margin: 32px 0 28px;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.tally ol button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  min-height: 78px;
+  padding: 8px 24px;
+  border-radius: 26px;
+  background: #f6f0dc;
+  overflow: hidden;
+  text-align: left;
+}
+
+.tally ol button > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 26px;
+  background: var(--blue);
+  transform-origin: left;
+  animation: fill 0.9s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.tally .won button > i {
+  background: var(--orange);
+}
+
+.tally ol button > span {
+  position: relative;
+}
+
+.tally ol b {
+  font-size: 19px;
+}
+
+.tally small {
+  display: block;
+  font-size: 14px;
+}
+
+.voters {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: none;
+}
+
+.voters .pal {
+  width: 40px;
+}
+
+.voters > b {
+  font-size: 26px;
+}
+
+.tally .won button {
+  box-shadow: 0 0 0 4px var(--green);
+}
+
+.tally .won .voters .pal {
+  filter: drop-shadow(0 0 0 #fff) drop-shadow(0 0 2px var(--ivory))
+    drop-shadow(0 0 2px var(--ivory));
+}
+
+.tally .row {
+  justify-content: center;
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.away {
+  padding: 3px 16px;
+  border-radius: 18px;
+  background: var(--orange);
+  color: var(--deep);
+  font-weight: 600;
+}
+
+.page-go {
+  background: var(--blue);
+}
+
+.page-go header nav a:hover,
+.page-go [aria-current] {
+  background: var(--ivory);
+}
+
+.page-go header nav a:not([aria-current]) i {
+  background: var(--ivory);
+}
+
+.page-go .icon:hover {
+  background: var(--ivory);
+}
+
+.final {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+}
+
+.final h1 {
+  font-size: clamp(36px, 5.4vw, 68px);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+}
+
+.final .spotname {
+  font-size: clamp(21px, 2.4vw, 30px);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.final .table > .stage {
+  width: min(580px, 68vh, 100%);
+}
+
+@media (max-width: 740px) {
+  .tally ol button {
+    padding: 8px 16px;
+  }
+
+  .tally ol b {
+    font-size: 16px;
+  }
+
+  .voters .pal {
+    width: 30px;
+  }
+
+  .voters {
+    gap: 10px;
+  }
+}
