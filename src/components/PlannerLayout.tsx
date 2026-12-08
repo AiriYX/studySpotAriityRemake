@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { skyAt, skyStyle } from '../lib/sky';
 import { usePlanner } from '../state/PlannerContext';
+import { Footer } from './Footer';
 import { InvitationDialog } from './InvitationDialog';
 import { PlannerHeader, type Step } from './PlannerHeader';
 
@@ -31,6 +32,7 @@ export function PlannerLayout({ step, skyHour, children }: Props) {
         </p>
       )}
       {children}
+      {step !== 'where' && <Footer />} {/* the map fills the whole Where page */}
       <InvitationDialog />
     </div>
   );

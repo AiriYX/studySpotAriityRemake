@@ -1,6 +1,7 @@
 import { ArrowLeft, Check } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Brand } from '../../components/Brand';
+import { Footer } from '../../components/Footer';
 import { ProfileMenu } from '../../components/ProfileMenu';
 import { Buddy } from '../../components/buddies/Buddy';
 import { AVATARS, isAvatar } from '../../lib/avatars';
@@ -52,6 +53,7 @@ function MemberProfile({ person }: { person?: Person }) {
           </p>
         )}
       </main>
+      <Footer />
     </div>
   );
 }
@@ -175,6 +177,7 @@ function EditProfilePage() {
         <StudyPartners />
         <PasswordSettings />
       </main>
+      <Footer />
     </div>
   );
 }
