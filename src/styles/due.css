@@ -73,6 +73,11 @@
   font-weight: 700;
 }
 
+.clementine-count.urgent {
+  background: var(--orange);
+  color: var(--deep);
+}
+
 .due-popout {
   position: fixed;
   z-index: 15;

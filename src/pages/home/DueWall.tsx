@@ -4,7 +4,7 @@ import { usePlanner } from '../../state/PlannerContext';
 import { AddDueDialog } from './AddDueDialog';
 import { DueCard } from './DueCard';
 
-/** Your exams, quizzes and assignments as sticky notes, soonest first. */
+/** Your exams, quizzes, assignments and projects as sticky notes, soonest first. */
 export function DueWall({ ref }: { ref: Ref<HTMLElement> }) {
   const { due, user } = usePlanner();
   const [isAdding, setIsAdding] = useState(false);
@@ -37,7 +37,7 @@ export function DueWall({ ref }: { ref: Ref<HTMLElement> }) {
             <button onClick={() => setIsAdding(true)} disabled={due.pending}>
               <Plus size={22} />
               <b>Add a due date</b>
-              {!due.upcoming.length && <span>Exam, quiz or assignment</span>}
+              {!due.upcoming.length && <span>Exam, quiz, assignment or project</span>}
             </button>
           </li>
         </ul>
