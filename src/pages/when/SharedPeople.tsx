@@ -3,12 +3,13 @@ import { useState, type FormEvent } from 'react';
 import { Buddy } from '../../components/buddies/Buddy';
 import { usePlanner } from '../../state/PlannerContext';
 import { profileLink } from '../../state/useRoute';
+import { DeleteGroup } from './DeleteGroup';
 import { PEOPLE_FORM } from './peopleForm';
 
 /** Signed-in groups live on the server: you edit yourself, and the owner runs the group. */
 export function SharedPeople({ onDone }: { onDone: () => void }) {
   const { plan, you, isGroupOwner, groups, groupId, buddyNumber } = usePlanner();
-  const { switchGroup, saveGroup, removePerson, startOver, renameGroup } = usePlanner();
+  const { switchGroup, saveGroup, removePerson, createGroup, renameGroup } = usePlanner();
   const [isSaving, setIsSaving] = useState(false);
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -30,7 +31,7 @@ export function SharedPeople({ onDone }: { onDone: () => void }) {
   async function createAnother() {
     setIsSaving(true);
     try {
-      await startOver();
+      await createGroup();
     } finally {
       setIsSaving(false);
     }
@@ -100,6 +101,7 @@ export function SharedPeople({ onDone }: { onDone: () => void }) {
       <button type="button" className="text" disabled={isSaving} onClick={createAnother}>
         Create another group
       </button>
+      {isGroupOwner && <DeleteGroup key={groupId} onDone={onDone} />}
     </form>
   );
 }
