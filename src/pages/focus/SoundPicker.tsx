@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { getSoundVolume, playSound, setSoundVolume, SOUNDS, type Sound } from '../../lib/sound';
 
 /** Background sound, with a volume control. It stops when you leave the page. */
-export function SoundPicker() {
+export function SoundPicker({ onChange }: { onChange?: (sound: Sound) => void }) {
   const [current, setCurrent] = useState<Sound>('Off');
   const [volume, setVolume] = useState(getSoundVolume);
   /** Where the slider goes back to when you unmute. */
@@ -14,6 +14,7 @@ export function SoundPicker() {
   function choose(sound: Sound) {
     setCurrent(sound);
     playSound(sound);
+    onChange?.(sound);
   }
 
   function changeVolume(next: number) {
