@@ -64,6 +64,7 @@
 .sync-notice {
   padding: 12px 20px;
   background: var(--mid);
+  color: var(--green);
   text-align: center;
 }
 

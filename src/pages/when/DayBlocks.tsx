@@ -1,7 +1,8 @@
 import { OrangeFace } from '../../components/buddies/OrangeFace';
 import { FIRST_HOUR, HOURS } from '../../lib/config';
-import { slotKey } from '../../lib/dates';
+import { isPast, slotKey } from '../../lib/dates';
 import type { Session } from '../../lib/types';
+import { isWetHour } from '../../lib/weather';
 import { usePlanner } from '../../state/PlannerContext';
 import { gridColumn, gridRow } from './gridPosition';
 import { heatColor } from './heatColor';
@@ -9,13 +10,13 @@ import { heatColor } from './heatColor';
 type Props = {
   day: string;
   column: number;
-  session: Session;
+  session: Session | null;
   isActorFree: (row: number) => boolean;
 };
 
-/** One day's colours: how many people are free, plus a thin strip for your own hours. */
+/** One day's colours: how many people are free, a strip on the left for your hours and one on the right for rain. */
 export function DayBlocks({ day, column, session, isActorFree }: Props) {
-  const { plan, actor } = usePlanner();
+  const { plan, actor, forecast } = usePlanner();
   const groupSize = plan.people.length;
   const others = plan.people.filter(person => person !== actor);
 
@@ -26,8 +27,13 @@ export function DayBlocks({ day, column, session, isActorFree }: Props) {
   const actorHours = HOURS.map((_, row) => (isActorFree(row) ? 1 : 0));
 
   // Blocks also break at the chosen session, so it gets clean edges.
-  const sessionStart = session.hour - FIRST_HOUR;
-  const breaks = day === session.day ? [sessionStart, sessionStart + session.len] : [];
+  const breaks =
+    day === session?.day
+      ? [session.hour - FIRST_HOUR, session.hour - FIRST_HOUR + session.len]
+      : [];
+  const wetHours = HOURS.map(hour =>
+    isWetHour(forecast?.[slotKey(day, hour)]) && !isPast(day, hour) ? 1 : 0,
+  );
 
   const place = ({ start, length }: Block) => ({
     gridColumn: gridColumn(column),
@@ -48,6 +54,9 @@ export function DayBlocks({ day, column, session, isActorFree }: Props) {
       ))}
       {toBlocks(actorHours).map(block => (
         <div key={`mine${block.start}`} className="lane" style={place(block)} />
+      ))}
+      {toBlocks(wetHours).map(block => (
+        <div key={`wet${block.start}`} className="lane wet-lane" style={place(block)} />
       ))}
     </>
   );

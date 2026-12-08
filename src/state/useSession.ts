@@ -20,13 +20,17 @@ export function useSession() {
   );
 
   const chosenTime = choice.time && days.includes(choice.time.day) ? choice.time : null;
-  const start = chosenTime ?? bestTimes[0] ?? { day: days[1], hour: 14 };
+  const pickedTime = chosenTime ?? bestTimes[0];
+  // Seat estimates need some time to go by, even before anyone has marked an hour.
+  const start = pickedTime ?? { day: days[1], hour: 14 };
   const session: Session = { day: start.day, hour: Math.min(start.hour, LAST_HOUR - len), len };
 
   return {
     days,
     bestTimes,
     session,
+    /** False until someone marks a free hour. Until then `session` is only a stand-in. */
+    hasTime: !!pickedTime,
     /** "Thursday, 4 to 6 PM" */
     sessionText: `${weekdayText(session.day)}, ${hoursText(session)}`,
     weather: sessionWeather(forecast, session),
