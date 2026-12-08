@@ -1,3 +1,4 @@
+import { ForecastSource } from '../../components/ForecastSource';
 import { WeatherIcon } from '../../components/WeatherIcon';
 import { WEATHER_NAMES, type WeatherKind } from '../../lib/weather';
 import { usePlanner } from '../../state/PlannerContext';
@@ -29,12 +30,7 @@ export function WeatherLegend() {
       <span>
         <i className="mini wet-mini" /> Rain or snow likely
       </span>
-      <small>
-        City College forecast by{' '}
-        <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">
-          Open-Meteo
-        </a>
-      </small>
+      <ForecastSource />
     </div>
   );
 }

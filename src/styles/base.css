@@ -247,3 +247,10 @@ input:disabled {
     padding: 0 13px;
   }
 }
+
+.forecast-source button {
+  margin-left: 12px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

@@ -69,6 +69,11 @@
   text-align: center;
 }
 
+/* Warm cream, so it stays quiet under the light blue reminder bar. */
+.guest-notice {
+  background: #f3ecd6;
+}
+
 @media (max-width: 740px) {
   .signin {
     grid-template-columns: minmax(0, 1fr);
