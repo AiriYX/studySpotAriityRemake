@@ -90,7 +90,7 @@
   grid-template-columns: 46px repeat(7, minmax(0, 1fr));
   grid-template-rows: auto repeat(13, 25px);
   --lane: 14px;
-  --edge: 4px;
+  --edge: 14px;
   --round: 8px;
   column-gap: 10px;
   margin: 14px 0 16px;
@@ -158,6 +158,30 @@
   margin: 1.5px 0 1.5px 4px;
   border-radius: 3px;
   background: var(--green);
+}
+
+/* Hours with rain or snow, down the right side. */
+.wet-lane {
+  justify-self: end;
+  margin: 1.5px 4px 1.5px 0;
+  background: #4f94cd;
+}
+
+.day .day-weather {
+  display: flex;
+  margin-top: 3px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.sky-clear {
+  color: #b86a08;
+}
+
+.sky-rain,
+.sky-snow {
+  color: #2f74ad;
 }
 
 .grid button {
@@ -236,6 +260,24 @@
   font-size: 13px;
 }
 
+.weather-key {
+  gap: 8px 18px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #174b4c1f;
+}
+
+.weather-key span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend .wet-mini {
+  margin-left: 0;
+  background: #4f94cd;
+}
+
 .mini {
   width: 6px;
   height: 18px;
@@ -274,6 +316,10 @@
 
 .best {
   margin-top: 40px;
+}
+
+.best > p {
+  margin-top: 8px;
 }
 
 .best .bar {
@@ -377,7 +423,7 @@
     grid-template-columns: 38px repeat(7, minmax(0, 1fr));
     grid-template-rows: auto repeat(13, 30px);
     --lane: 8px;
-    --edge: 2px;
+    --edge: 8px;
     column-gap: 4px;
   }
 
@@ -388,6 +434,19 @@
   .lane {
     width: 4px;
     margin-left: 2px;
+  }
+
+  .wet-lane {
+    margin: 1.5px 2px 1.5px 0;
+  }
+
+  .day-weather svg {
+    width: 13px;
+  }
+
+  .day .day-weather {
+    flex-direction: column;
+    gap: 0;
   }
 
   .plain,

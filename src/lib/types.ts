@@ -29,6 +29,4 @@ export type Plan = {
   /** Spot id -> ids of the people who voted for it. */
   votes: Record<string, string[]>;
   decided?: Decided;
-  /** True while this is still the untouched example group. */
-  sample?: boolean;
 };
