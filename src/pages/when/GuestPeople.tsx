@@ -4,11 +4,12 @@ import { Buddy } from '../../components/buddies/Buddy';
 import { MAX_PEOPLE } from '../../lib/config';
 import { usePlanner } from '../../state/PlannerContext';
 import { profileLink } from '../../state/useRoute';
+import { DeleteGroup } from './DeleteGroup';
 import { PEOPLE_FORM } from './peopleForm';
 
 /** Guests keep the whole group in this browser, so they can name and add anyone. */
 export function GuestPeople({ onDone }: { onDone: () => void }) {
-  const { plan, you, saveGroup, removePerson, startOver, buddyNumber } = usePlanner();
+  const { plan, you, saveGroup, removePerson, buddyNumber } = usePlanner();
   const newPersonInput = useRef<HTMLInputElement>(null);
   const { people } = plan;
 
@@ -71,18 +72,7 @@ export function GuestPeople({ onDone }: { onDone: () => void }) {
       <p className="fine">
         Fill in a friend’s hours yourself by picking their name on the calendar.
       </p>
-      {people.length > 1 && (
-        <button
-          type="button"
-          className="text"
-          onClick={() => {
-            startOver();
-            onDone();
-          }}
-        >
-          Start over with just me
-        </button>
-      )}
+      <DeleteGroup onDone={onDone} />
     </form>
   );
 }
