@@ -4,7 +4,7 @@ import { usePlanner } from '../../state/PlannerContext';
 import { AddDueDialog } from './AddDueDialog';
 import { DueCard } from './DueCard';
 
-/** Exams, quizzes and assignments as countdown cards, soonest first. */
+/** Your exams, quizzes and assignments as countdown cards, soonest first. */
 export function DueWall({ ref }: { ref: Ref<HTMLElement> }) {
   const { due, user } = usePlanner();
   const [isAdding, setIsAdding] = useState(false);
