@@ -1,6 +1,7 @@
 import { ArrowRight, CalendarDays, Headphones, House } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Brand } from '../../components/Brand';
+import { Footer } from '../../components/Footer';
 import { ProfileMenu } from '../../components/ProfileMenu';
 import { Buddy } from '../../components/buddies/Buddy';
 import { takeDueWallRequest } from '../../lib/due';
@@ -55,6 +56,7 @@ export function HomePage() {
         <ComingUp items={items} isExample={isExample} />
         <DueWall ref={dueWall} />
       </main>
+      <Footer />
     </div>
   );
 }
