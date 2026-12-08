@@ -4,7 +4,15 @@ import { dateText } from '../../lib/dates';
 import { dueMood, shortTimeLeft, type DueItem } from '../../lib/due';
 
 /** One sticky note on the countdown wall. */
-export function DueCard({ item, onRemove }: { item: DueItem; onRemove: () => void }) {
+export function DueCard({
+  item,
+  onRemove,
+  disabled,
+}: {
+  item: DueItem;
+  onRemove: () => void;
+  disabled?: boolean;
+}) {
   const mood = dueMood(item);
 
   return (
@@ -16,7 +24,12 @@ export function DueCard({ item, onRemove }: { item: DueItem; onRemove: () => voi
         <span>{item.kind}</span>
         <span>{dateText(item.day)}</span>
       </span>
-      <button className="due-remove" aria-label={`Remove ${item.title}`} onClick={onRemove}>
+      <button
+        className="due-remove"
+        aria-label={`Remove ${item.title}`}
+        onClick={onRemove}
+        disabled={disabled}
+      >
         <X size={30} />
       </button>
     </li>
