@@ -22,6 +22,7 @@
 }
 
 .eaten-count {
+  font-size: clamp(20px, 2vw, 26px);
   font-weight: 600;
   text-align: center;
 }
