@@ -1,23 +1,51 @@
-import { useRef } from 'react';
+import { LocateFixed } from 'lucide-react';
+import { useRef, type RefObject } from 'react';
 import type { MapEngine } from '../../lib/map/types';
-import type { Spot } from '../../lib/types';
+import type { LatLng, Spot } from '../../lib/types';
 import { usePlanner } from '../../state/PlannerContext';
 import { NewSpotForm } from './NewSpotForm';
 import { useMapEngine } from './useMapEngine';
 
-type Props = { selected?: Spot; newSpotName: string | null; onNewSpotDone: () => void };
+type Props = {
+  selected?: Spot;
+  me: LatLng | null;
+  onFindMe: () => void;
+  /** Covers part of the map, so pins are kept clear of it. */
+  panel: RefObject<HTMLElement | null>;
+  newSpotName: string | null;
+  onNewSpotDone: () => void;
+};
 
-/** The map with a pin for every spot. Our pins sit on top, so they look the same on any map. */
-export function SpotMap({ selected, newSpotName, onNewSpotDone }: Props) {
+/** The map with you and a pin for every spot. Our pins sit on top, so they look the same on any map. */
+export function SpotMap(props: Props) {
+  const { selected, me, onFindMe, panel, newSpotName, onNewSpotDone } = props;
   const { plan } = usePlanner();
   const canvas = useRef<HTMLDivElement>(null);
-  const { engine, failed } = useMapEngine(canvas, plan.spots, selected);
+  const { engine, failed, showMe } = useMapEngine({
+    canvas,
+    panel,
+    spots: plan.spots,
+    selected,
+    me,
+  });
+  const myPoint = me && engine?.toPixels(me);
   const hiddenNames = findHiddenNames(plan.spots, selected, engine);
 
   return (
     <div className="map">
       <div ref={canvas} className="canvas" />
       <div className="pins">
+        {myPoint && (
+          <div
+            className="at me-dot"
+            role="img"
+            aria-label="You are here"
+            style={{ transform: `translate(${myPoint.x}px,${myPoint.y}px)` }}
+          >
+            <i />
+            <span>You</span>
+          </div>
+        )}
         {plan.spots.map(spot => {
           const point = engine?.toPixels(spot);
           if (!point) return null;
@@ -40,6 +68,14 @@ export function SpotMap({ selected, newSpotName, onNewSpotDone }: Props) {
         <p className="mapfail">The map can’t load here. You can still compare spots in the list.</p>
       )}
       <div className="zoom">
+        <button
+          className="locate"
+          aria-label="Show where I am"
+          title="Show where I am"
+          onClick={me ? showMe : onFindMe}
+        >
+          <LocateFixed size={19} />
+        </button>
         <button aria-label="Zoom in" onClick={() => engine?.zoomBy(1)}>
           +
         </button>

@@ -7,7 +7,15 @@ type Props = { title: string; onClose: () => void; children: ReactNode; big?: bo
 /** A pop-up window. Escape, the close button or a click outside all close it. */
 export function Dialog({ title, onClose, children, big }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const close = () => dialog.current?.close();
+  const isClosed = useRef(false);
+
+  /** Tells the app straight away. The browser's own close event can arrive late, or not at all. */
+  function close() {
+    if (isClosed.current) return;
+    isClosed.current = true;
+    dialog.current?.close(); // gives focus back to the button that opened it
+    onClose();
+  }
 
   useEffect(() => {
     dialog.current?.showModal();
@@ -19,7 +27,12 @@ export function Dialog({ title, onClose, children, big }: Props) {
       ref={dialog}
       className={big ? 'big' : ''}
       aria-label={title}
-      onClose={onClose}
+      onCancel={event => {
+        if (event.target === dialog.current) close(); // Escape
+      }}
+      onClose={event => {
+        if (event.target === dialog.current) close();
+      }}
       onClick={event => {
         if (event.target === dialog.current) close();
       }}

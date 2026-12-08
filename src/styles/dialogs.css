@@ -51,6 +51,58 @@ dialog::backdrop {
   flex: none;
 }
 
+.person .btn,
+.with-button .btn {
+  flex: none;
+  min-height: 46px;
+  padding: 0 18px;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 14px;
+  font-weight: 600;
+}
+
+.invite-part {
+  margin-top: 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.invite-part label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.with-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.with-button input[readonly] {
+  text-overflow: ellipsis;
+}
+
+.invite-part .fine {
+  margin-top: 8px;
+}
+
+.invite-part .fine:empty {
+  display: none;
+}
+
+.sheet > .wide {
+  margin-top: 22px;
+}
+
+.inline-link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .sheet .row {
   margin-top: 20px;
 }
@@ -85,12 +137,10 @@ dialog::backdrop {
 
 .toast {
   position: fixed;
-  left: 50%;
-  bottom: 28px;
+  inset: auto auto 28px 50%;
   z-index: 20;
-  display: flex;
-  gap: 9px;
-  align-items: center;
+  margin: 0;
+  border: 0;
   width: max-content;
   max-width: calc(100vw - 32px);
   padding: 14px 22px;
@@ -98,9 +148,9 @@ dialog::backdrop {
   background: var(--deep);
   color: var(--ivory);
   transform: translateX(-50%);
-  visibility: hidden;
 }
 
-.toast.on {
-  visibility: visible;
+.toast svg {
+  margin-right: 6px;
+  vertical-align: -3px;
 }

@@ -13,6 +13,8 @@ import {
   makeInviteLink,
   planFromInviteLink,
   readGroupInvite,
+  readPastedInvite,
+  rememberGroupInvite,
   savePlan,
 } from '../lib/planStorage';
 import {
@@ -348,6 +350,7 @@ function usePlannerState() {
     if (isShared) {
       try {
         await cloud.createGroup();
+        say('New group ready. Invite your friends from Group.');
       } catch (error) {
         say(errorText(error));
       }
@@ -377,17 +380,20 @@ function usePlannerState() {
     }
   }
 
-  function copyInvitation() {
-    if (isShared && cloud.snapshot) {
-      return toast.copyText(
-        makeGroupInviteLink(cloud.snapshot.inviteToken),
-        'Invite copied. Anyone with this link can join, so share it privately.',
-      );
-    }
-    return toast.copyText(
-      makeInviteLink(plan),
-      'Invite copied. This demo link opens a separate copy.',
-    );
+  const inviteLink = cloud.snapshot
+    ? makeGroupInviteLink(cloud.snapshot.inviteToken)
+    : makeInviteLink(plan);
+  const copyInvitation = () => toast.copyText(inviteLink, 'Invite link copied.');
+
+  /** Opens the same window as clicking a friend's link. False if the text isn't an invite. */
+  function openInvitation(text: string) {
+    const invite = readPastedInvite(text);
+    if (!invite) return false;
+    if ('code' in invite) {
+      rememberGroupInvite(invite.code);
+      setGroupInvite(invite.code);
+    } else setInvitation(invite.plan);
+    return true;
   }
 
   /** Join as someone already in the plan, or as a new person. */
@@ -426,7 +432,9 @@ function usePlannerState() {
     isGroupOwner: cloud.snapshot?.ownerId === user?.id,
     groupInvite,
     joinSharedInvitation,
+    inviteLink,
     copyInvitation,
+    openInvitation,
     resetInvitation: () => changeShared('rotate-invite'),
     renameGroup: (name: string) => changeShared('rename-group', { name }),
     you,
