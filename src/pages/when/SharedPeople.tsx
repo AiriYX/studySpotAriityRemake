@@ -2,11 +2,12 @@ import { Trash2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Buddy } from '../../components/buddies/Buddy';
 import { usePlanner } from '../../state/PlannerContext';
+import { profileLink } from '../../state/useRoute';
 import { PEOPLE_FORM } from './peopleForm';
 
 /** Signed-in groups live on the server: you edit yourself, and the owner runs the group. */
 export function SharedPeople({ onDone }: { onDone: () => void }) {
-  const { plan, you, isGroupOwner, groups, groupId } = usePlanner();
+  const { plan, you, isGroupOwner, groups, groupId, buddyNumber } = usePlanner();
   const { switchGroup, saveGroup, removePerson, startOver, renameGroup } = usePlanner();
   const [isSaving, setIsSaving] = useState(false);
 
@@ -68,9 +69,11 @@ export function SharedPeople({ onDone }: { onDone: () => void }) {
           />
         </label>
       )}
-      {plan.people.map((person, i) => (
+      {plan.people.map(person => (
         <div className="person" key={person.id}>
-          <Buddy number={i} />
+          <a href={profileLink(person.id)} aria-label={`View ${person.name}'s profile`}>
+            <Buddy number={buddyNumber(person)} />
+          </a>
           <input
             name={person.id === you.id ? 'name' : undefined}
             aria-label={`Name of ${person.name}`}

@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { everyoneIsFree } from '../lib/bestTimes';
+import { isAvatar } from '../lib/avatars';
 import { hourText, parseSlot, weekdayText } from '../lib/dates';
 import { newPlan } from '../lib/newPlan';
 import { isSamePlace, type Place } from '../lib/places';
@@ -30,8 +31,9 @@ import type { Decided, Person, Plan, Spot, StartTime } from '../lib/types';
 import { useDueItems } from './useDueItems';
 import { useForecast } from './useForecast';
 import { useCloudPlanner, type PlanAction } from './useCloudPlanner';
-import { goTo } from './useRoute';
+import { goTo, parseRoute } from './useRoute';
 import { useToast } from './useToast';
+import { useStudyPartners } from './useStudyPartners';
 
 const USER_KEY = 'studyspot-user';
 const CHOICE_KEY = 'studyspot-choice';
@@ -93,6 +95,7 @@ function usePlannerState() {
   }
 
   const you = plan.people.find(person => person.id === user?.id) ?? plan.people[0];
+  const studyPartners = useStudyPartners(plan, you.id, isShared);
   /** Whose hours and votes are being filled in. Usually you. */
   const actor = (!isShared && plan.people.find(person => person.id === actingId)) || you;
 
@@ -149,10 +152,14 @@ function usePlannerState() {
 
   // Signing in
 
+  function continueAfterSignIn() {
+    if (parseRoute(location.hash).page !== 'profile') goTo('when');
+  }
+
   /** A blank name keeps the name already in the plan, which is "You" at first. */
   function signIn(name: string) {
     if (isShared) {
-      goTo('when');
+      continueAfterSignIn();
       return;
     }
     const first = plan.people[0];
@@ -162,7 +169,7 @@ function usePlannerState() {
       );
     }
     rememberUser({ id: first.id, name: name || first.name });
-    goTo('when');
+    continueAfterSignIn();
   }
 
   async function authenticate(name: string, email: string, password: string, create: boolean) {
@@ -178,7 +185,7 @@ function usePlannerState() {
     if (!result.data.session) return false;
     removeKey(localStorage, USER_KEY);
     setUser(null);
-    goTo('when');
+    continueAfterSignIn();
     return true;
   }
 
@@ -193,6 +200,40 @@ function usePlannerState() {
     removeKey(localStorage, USER_KEY);
     setUser(null);
     goTo('');
+  }
+
+  async function saveProfile(name: string, avatar: number, bio: string) {
+    name = name.trim();
+    bio = bio.trim();
+    if (!name || name.length > 20 || !isAvatar(avatar)) {
+      throw new Error('Choose an orange and enter a name between 1 and 20 characters.');
+    }
+    if (bio.length > 300) throw new Error('Keep your bio to 300 characters or fewer.');
+    if (isShared) {
+      await cloud.saveProfile(name, avatar, bio);
+    } else {
+      const person = { ...you, name, avatar, bio };
+      updatePlan(plan => ({
+        ...plan,
+        people: plan.people.map(other => (other.id === you.id ? person : other)),
+      }));
+      rememberUser(person);
+    }
+    say('Profile saved. Looking good!');
+  }
+
+  async function changePassword(currentPassword: string, password: string) {
+    if (!supabase || !cloud.user?.email) throw new Error('Sign in to change your password.');
+    if (password.length < 8)
+      throw new Error('Use at least eight characters for your new password.');
+    if (currentPassword === password) throw new Error('Choose a different new password.');
+    const verified = await supabase.auth.signInWithPassword({
+      email: cloud.user.email,
+      password: currentPassword,
+    });
+    if (verified.error) throw verified.error;
+    const result = await supabase.auth.updateUser({ password });
+    if (result.error) throw result.error;
   }
 
   // Free hours
@@ -413,7 +454,16 @@ function usePlannerState() {
     say,
     copyText: toast.copyText,
     /** Each person's place in the group decides which buddy they are. */
-    buddyNumber: (person: Person) => plan.people.findIndex(other => other.id === person.id),
+    buddyNumber: (person: Person) =>
+      isAvatar(person.avatar)
+        ? person.avatar
+        : Math.max(
+            0,
+            plan.people.findIndex(other => other.id === person.id),
+          ),
+    saveProfile,
+    changePassword,
+    studyPartners,
     signIn,
     authenticate,
     signOut,

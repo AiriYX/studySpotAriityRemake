@@ -1,7 +1,6 @@
-import { Check, LogOut } from 'lucide-react';
-import { usePlanner } from '../state/PlannerContext';
+import { Check } from 'lucide-react';
 import { Brand } from './Brand';
-import { Buddy } from './buddies/Buddy';
+import { ProfileMenu } from './ProfileMenu';
 
 const STEPS = [
   { id: 'when', label: 'When' },
@@ -11,7 +10,6 @@ const STEPS = [
 export type Step = (typeof STEPS)[number]['id'];
 
 export function PlannerHeader({ step }: { step: Step }) {
-  const { you, buddyNumber, signOut } = usePlanner();
   const current = STEPS.findIndex(({ id }) => id === step);
   return (
     <header>
@@ -29,13 +27,7 @@ export function PlannerHeader({ step }: { step: Step }) {
           </a>
         ))}
       </nav>
-      <div className="me">
-        <Buddy number={buddyNumber(you)} />
-        <span>{you.name}</span>
-        <button className="icon" aria-label="Sign out" title="Sign out" onClick={signOut}>
-          <LogOut size={18} />
-        </button>
-      </div>
+      <ProfileMenu />
     </header>
   );
 }
