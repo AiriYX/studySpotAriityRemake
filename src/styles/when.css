@@ -130,6 +130,12 @@
   white-space: nowrap;
 }
 
+.hour-line {
+  z-index: 1;
+  border-bottom: 1px solid var(--line);
+  pointer-events: none;
+}
+
 .track {
   border-radius: 11px;
   background: var(--ivory);
