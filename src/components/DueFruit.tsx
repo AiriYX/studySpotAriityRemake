@@ -1,8 +1,8 @@
-export type DueMood = 'today' | 'soon' | 'later';
+import type { DueMood } from '../lib/due';
 
 const SKINS: Record<DueMood, string> = { today: '#F39A2E', soon: '#F7C948', later: '#A9C95F' };
 
-/** The fruit on each countdown note. Its face changes as the due date gets closer. */
+/** The fruit on each countdown card. Its face changes as the due date gets closer. */
 export function DueFruit({ mood }: { mood: DueMood }) {
   return (
     <svg className="due-fruit" viewBox="-70 -80 140 140" aria-hidden="true">
