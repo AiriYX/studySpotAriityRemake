@@ -3,6 +3,7 @@ import { Brand } from '../../components/Brand';
 import { usePlanner } from '../../state/PlannerContext';
 import type { LiveSky } from '../../state/useLiveSky';
 import { ComingUp } from './ComingUp';
+import { DueWall } from './DueWall';
 import { Hero } from './Hero';
 import { HowItWorks } from './HowItWorks';
 import { useUpcoming } from './useUpcoming';
@@ -12,6 +13,7 @@ export function LandingPage({ sky }: { sky: LiveSky }) {
   const { items, isExample } = useUpcoming();
   const comingUp = useRef<HTMLElement>(null);
   const howItWorks = useRef<HTMLElement>(null);
+  const dueWall = useRef<HTMLElement>(null);
   const startLink = user ? '#/when' : '#/signin';
 
   return (
@@ -22,9 +24,11 @@ export function LandingPage({ sky }: { sky: LiveSky }) {
         nextUp={items.find(item => item.isStudy) ?? items[0]}
         onShowComingUp={() => scrollToSection(comingUp.current)}
         onShowHowItWorks={() => scrollToSection(howItWorks.current)}
+        onShowDueDates={() => scrollToSection(dueWall.current)}
       />
       <HowItWorks ref={howItWorks} />
       <ComingUp ref={comingUp} items={items} isExample={isExample} />
+      <DueWall ref={dueWall} />
       <section className="landing-cta">
         <h2>Your group chat can stop arguing now.</h2>
         <div className="row">

@@ -326,15 +326,22 @@ footer {
   padding: clamp(56px, 8vw, 112px) 20px clamp(24px, 3vw, 40px);
 }
 
-.soon + .landing-cta {
-  padding-top: clamp(24px, 3vw, 40px);
-}
-
 .soon-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 16px;
   margin-bottom: 32px;
+}
+
+.soon-head .plain {
+  min-height: 44px;
+  margin-left: 0;
+  background: var(--blue);
+}
+
+.soon-head .plain:hover {
+  background: var(--mid);
 }
 
 .soon h2 {
@@ -396,13 +403,6 @@ footer {
   right: 22px;
   top: 22px;
   width: 58px;
-}
-
-.give {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  margin-top: 32px;
 }
 
 @media (max-width: 740px) {
