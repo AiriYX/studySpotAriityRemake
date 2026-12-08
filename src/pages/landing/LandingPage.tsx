@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Brand } from '../../components/Brand';
+import { Footer } from '../../components/Footer';
 import type { LiveSky } from '../../state/useLiveSky';
 import { Hero } from './Hero';
 import { HowItWorks } from './HowItWorks';
@@ -27,10 +27,7 @@ export function LandingPage({ sky }: { sky: LiveSky }) {
           </a>
         </div>
       </section>
-      <footer>
-        <Brand />
-        <span>Sprouted at City College 🌱</span>
-      </footer>
+      <Footer />
     </div>
   );
 }
