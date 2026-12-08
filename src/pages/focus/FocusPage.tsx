@@ -10,10 +10,11 @@ import { hourText } from '../../lib/dates';
 import { skyAt, skyStyle } from '../../lib/sky';
 import { unlockAudio, type Sound } from '../../lib/sound';
 import { usePlanner } from '../../state/PlannerContext';
+import { LengthPicker } from './LengthPicker';
 import { SoundPicker } from './SoundPicker';
 import { TimerButtons } from './TimerButtons';
 import { sessionWindow } from './togetherPhase';
-import { FOCUS_MINUTES, useFocusTimer } from './useFocusTimer';
+import { useFocusTimer } from './useFocusTimer';
 
 const MAX_BUDDIES = 4;
 const READY_LINES = ['Ready when you are', 'Pick a sound'];
@@ -87,17 +88,7 @@ export function FocusPage({ skyHour }: { skyHour: number }) {
             </div>
           )}
           {canChangeLength && (
-            <div className="switch" role="group" aria-label="Session length">
-              {FOCUS_MINUTES.map(minutes => (
-                <button
-                  key={minutes}
-                  aria-pressed={timer.focusMinutes === minutes}
-                  onClick={() => timer.setUpFocus(minutes)}
-                >
-                  {minutes} min
-                </button>
-              ))}
-            </div>
+            <LengthPicker minutes={timer.focusMinutes} onChange={timer.setUpFocus} />
           )}
           <SoundPicker onChange={setSound} />
         </div>
