@@ -3,11 +3,12 @@ import { useRef, type FormEvent } from 'react';
 import { Buddy } from '../../components/buddies/Buddy';
 import { MAX_PEOPLE } from '../../lib/config';
 import { usePlanner } from '../../state/PlannerContext';
+import { profileLink } from '../../state/useRoute';
 import { PEOPLE_FORM } from './peopleForm';
 
 /** Guests keep the whole group in this browser, so they can name and add anyone. */
 export function GuestPeople({ onDone }: { onDone: () => void }) {
-  const { plan, you, saveGroup, removePerson, startOver } = usePlanner();
+  const { plan, you, saveGroup, removePerson, startOver, buddyNumber } = usePlanner();
   const newPersonInput = useRef<HTMLInputElement>(null);
   const { people } = plan;
 
@@ -29,9 +30,11 @@ export function GuestPeople({ onDone }: { onDone: () => void }) {
 
   return (
     <form id={PEOPLE_FORM} onSubmit={save}>
-      {people.map((person, i) => (
+      {people.map(person => (
         <div className="person" key={person.id}>
-          <Buddy number={i} />
+          <a href={profileLink(person.id)} aria-label={`View ${person.name}'s profile`}>
+            <Buddy number={buddyNumber(person)} />
+          </a>
           <input
             id={`p-${person.id}`}
             name={person.id}

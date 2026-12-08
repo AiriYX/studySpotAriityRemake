@@ -55,7 +55,7 @@ export function InvitationDialog() {
       <div className="joiners">
         {people.map((person, i) => (
           <button key={person.id} onClick={() => joinInvitation(person)}>
-            <Buddy number={i} />
+            <Buddy number={isAvatar(person.avatar) ? person.avatar : i} />
             {person.name}
           </button>
         ))}
@@ -70,3 +70,4 @@ export function InvitationDialog() {
   );
 }
 import { useState } from 'react';
+import { isAvatar } from '../lib/avatars';
