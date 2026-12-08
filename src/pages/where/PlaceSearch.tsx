@@ -1,16 +1,21 @@
 import { MapPin, Search } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import type { Place } from '../../lib/places';
+import type { LatLng } from '../../lib/types';
 import { MIN_SEARCH_LENGTH, usePlaceSearch } from './usePlaceSearch';
 
-type Props = { onPick: (place: Place) => Promise<boolean>; onPlaceByHand: (name: string) => void };
+type Props = {
+  me: LatLng | null;
+  onPick: (place: Place) => Promise<boolean>;
+  onPlaceByHand: (name: string) => void;
+};
 
 /** Type a place, pick a match, or put an unlisted one on the map by hand. */
-export function PlaceSearch({ onPick, onPlaceByHand }: Props) {
+export function PlaceSearch({ me, onPick, onPlaceByHand }: Props) {
   const [text, setText] = useState('');
   const [pending, setPending] = useState(false);
   const query = text.trim();
-  const { places, failed } = usePlaceSearch(query);
+  const { places, failed } = usePlaceSearch(query, me);
 
   async function pick(place: Place) {
     if (pending) return;
@@ -37,17 +42,17 @@ export function PlaceSearch({ onPick, onPlaceByHand }: Props) {
 
   return (
     <form className="suggest" onSubmit={submit}>
-      <label htmlFor="suggest">Suggest a place</label>
       <div className="field">
         <Search size={19} />
         <input
           id="suggest"
+          aria-label="Suggest a place"
           value={text}
           onChange={event => setText(event.target.value)}
           onKeyDown={event => {
             if (event.key === 'Escape') setText('');
           }}
-          placeholder="Café, library, anywhere"
+          placeholder="Suggest a café, library, anywhere"
           autoComplete="off"
           maxLength={60}
         />
