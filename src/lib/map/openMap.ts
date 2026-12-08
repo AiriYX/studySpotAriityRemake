@@ -1,25 +1,22 @@
 import type { LayerSpecification, StyleSpecification } from 'maplibre-gl';
-import { boundsOf, MAP_COLORS, MAP_PADDING } from './theme';
+import { boundsOf, MAP_COLORS } from './theme';
+import type { LatLng } from '../types';
 import type { StartMap } from './types';
 
+const MAX_ZOOM = 15.5;
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
 
 /** The default map: OpenFreeMap, which needs no key. */
-export const startOpenMap: StartMap = async (element, spots, onMove) => {
+export const startOpenMap: StartMap = async (element, places, padding, onMove) => {
   const [{ Map }, style] = await Promise.all([import('maplibre-gl'), loadThemedStyle()]);
-  const { west, south, east, north } = boundsOf(spots);
   const map = new Map({
     container: element,
     style,
-    bounds: [
-      [west, south],
-      [east, north],
-    ],
-    fitBoundsOptions: { padding: MAP_PADDING, maxZoom: 15.5 },
+    bounds: corners(places),
+    fitBoundsOptions: { padding, maxZoom: MAX_ZOOM },
     attributionControl: { compact: false },
     dragRotate: false,
     pitchWithRotate: false,
-    cooperativeGestures: matchMedia('(max-width: 959px)').matches, // lets phones scroll past it
   });
   map.touchZoomRotate.disableRotation();
   map.on('move', onMove);
@@ -28,11 +25,21 @@ export const startOpenMap: StartMap = async (element, spots, onMove) => {
   return {
     toPixels: place => map.project([place.lng, place.lat]),
     center: () => map.getCenter(),
-    panTo: place => map.panTo([place.lng, place.lat], { duration: 500 }),
+    fit: (places, padding) =>
+      map.fitBounds(corners(places), { padding, maxZoom: MAX_ZOOM, duration: 600 }),
+    panBy: (x, y) => map.panBy([x, y], { duration: 500 }),
     zoomBy: steps => map.zoomTo(map.getZoom() + steps),
     destroy: () => map.remove(),
   };
 };
+
+function corners(places: LatLng[]): [[number, number], [number, number]] {
+  const { west, south, east, north } = boundsOf(places);
+  return [
+    [west, south],
+    [east, north],
+  ];
+}
 
 /** Repaints the map in our colours before it first draws. */
 async function loadThemedStyle() {
