@@ -3,7 +3,7 @@ import { DueFruit } from '../../components/DueFruit';
 import { dateText } from '../../lib/dates';
 import { dueMood, shortTimeLeft, type DueItem } from '../../lib/due';
 
-/** One sticky note on the countdown wall. */
+/** One sticky note on your countdown wall. */
 export function DueCard({
   item,
   onRemove,

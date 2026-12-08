@@ -1,6 +1,6 @@
 # Studyspot
 
-Pick when _and_ where to study together. Pages: animated index (`#/`), sign-in (`#/signin`), When (`#/when`), Where (`#/where`), Decide (`#/decide`) and the focus room (`#/focus`).
+Pick when _and_ where to study together. Pages: public landing (`#/`), sign-in (`#/signin`), personal home (`#/home`), When (`#/when`), Where (`#/where`), Decide (`#/decide`) and the focus room (`#/focus`).
 
 ```bash
 npm install
@@ -23,6 +23,16 @@ Open **Group** to rename your group, copy its invitation, paste a friend's invit
 Only group members can read a group's data. Database functions derive the acting user from Supabase Auth, so members cannot submit someone else's availability or votes. Only the owner can rename the group, remove other members, or disable an old invite link. Any member can suggest/remove places and confirm/reopen a session. Treat invite links as private: anyone with a valid link and an account can join, up to eight people.
 
 Imported schedule files and class details stay on the device, stored separately per signed-in account; only the derived free hours are shared. Guest mode remains browser-only, and its older snapshot invitations still work separately. Guest plans are not automatically uploaded when signing in. Leave both Supabase variables blank to run only the guest demo.
+
+## Home
+
+Signing in opens `#/home`, with **Coming up** and **Exam countdown**, using the
+same cards and styling as before. The public landing page keeps the animated sky,
+introduction, and getting-started links without personal calendar sections.
+Signed-in visits to the landing page return to Home; logging out returns to the
+public landing page. The logo, account menu, focus-room exit, and due-date popout
+lead back to Home while signed in. Profile and group-invitation links keep their
+existing sign-in flow. Guests can use Home with browser-only data.
 
 ## Profile
 
@@ -67,7 +77,7 @@ in this browser and are cleared when the guest logs out.
 | Folder                | What's in it                                                                         |
 | --------------------- | ------------------------------------------------------------------------------------ |
 | `src/App.tsx`         | Picks which page to show                                                             |
-| `src/pages`           | One folder per page: `landing`, `sign-in`, `when`, `where`, `decide`, `focus`        |
+| `src/pages`           | One folder per page, including `landing`, `home`, `sign-in`, and the planner         |
 | `src/components`      | Pieces used on more than one page, including the `buddies` and `scenery` drawings    |
 | `src/state`           | The shared plan and everything a page can do with it (`usePlanner`)                  |
 | `src/lib`             | Plain logic with no React: dates, votes, best times, weather, schedule reading, maps |

@@ -1,9 +1,11 @@
+import { useEffect } from 'react';
 import { DueBanner } from './components/DueBanner';
 import { FloatingClementine } from './components/FloatingClementine';
 import { PlannerLayout } from './components/PlannerLayout';
 import { Toast } from './components/Toast';
 import { DecidePage } from './pages/decide/DecidePage';
 import { FocusPage } from './pages/focus/FocusPage';
+import { HomePage } from './pages/home/HomePage';
 import { LandingPage } from './pages/landing/LandingPage';
 import { SignInPage } from './pages/sign-in/SignInPage';
 import { WhenPage } from './pages/when/WhenPage';
@@ -16,18 +18,26 @@ import { useRoute, type Route } from './state/useRoute';
 export function App() {
   // Read once here: each useRoute also scrolls to the top when the page changes.
   const route = useRoute();
+  const { user, isShared, backendLoading, groupInvite, invitation } = usePlanner();
+  const destination: Route = groupInvite || invitation ? 'when' : 'home';
+  const redirect = !!user && (route.page === '' || (isShared && route.page === 'signin'));
+  const currentRoute = redirect ? { page: destination } : route;
+
+  useEffect(() => {
+    if (redirect && !backendLoading) location.replace(`#/${destination}`);
+  }, [redirect, backendLoading, destination]);
 
   return (
     <>
       <DueBanner />
-      <CurrentPage route={route} />
-      <FloatingClementine route={route.page} />
+      <CurrentPage route={currentRoute} />
+      <FloatingClementine route={currentRoute.page} />
       <Toast />
     </>
   );
 }
 
-const PAGES_THAT_NEED_A_NAME: Route[] = ['when', 'where', 'decide', 'profile'];
+const PAGES_THAT_NEED_A_NAME: Route[] = ['home', 'when', 'where', 'decide', 'profile'];
 
 function CurrentPage({ route: match }: { route: ReturnType<typeof useRoute> }) {
   const { page: route, userId: profileUserId } = match;
@@ -57,6 +67,8 @@ function CurrentPage({ route: match }: { route: ReturnType<typeof useRoute> }) {
   if (!user && PAGES_THAT_NEED_A_NAME.includes(route)) return <SignInPage />;
 
   switch (route) {
+    case 'home':
+      return <HomePage />;
     case 'profile':
       return (
         <ProfilePage key={`${user!.id}:${profileUserId ?? user!.id}`} userId={profileUserId} />

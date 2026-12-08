@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 /** Pages live after the # in the address: "#/when". An empty route is the landing page. */
-const ROUTES = ['', 'signin', 'when', 'where', 'decide', 'focus', 'profile'] as const;
+const ROUTES = ['', 'signin', 'home', 'when', 'where', 'decide', 'focus', 'profile'] as const;
 export type Route = (typeof ROUTES)[number];
 type RouteMatch = { page: Route; userId?: string };
 
