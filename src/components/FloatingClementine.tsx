@@ -43,6 +43,7 @@ export function FloatingClementine({ route }: { route: Route }) {
 
   if (backendLoading || !user || !PAGES_WITH_CLEMENTINE.includes(route)) return null;
 
+  const total = due.upcoming.length;
   const soon = due.upcoming.filter(isDueSoon).length;
   return (
     <>
@@ -51,7 +52,7 @@ export function FloatingClementine({ route }: { route: Route }) {
         className={`clementine ${place}`}
         title="Due dates. Drag to move."
         {...handlers}
-        aria-label={soon ? `Due dates, ${soon} due soon` : 'Due dates'}
+        aria-label={total ? `Due dates, ${total} coming up, ${soon} due soon` : 'Due dates'}
         aria-expanded={isOpen}
         aria-controls={isOpen ? POPOUT_ID : undefined}
         onClick={() => {
@@ -59,7 +60,7 @@ export function FloatingClementine({ route }: { route: Route }) {
         }}
       >
         <Clementine />
-        {soon > 0 && <span className="clementine-count">{soon}</span>}
+        {total > 0 && <span className={`clementine-count ${soon ? 'urgent' : ''}`}>{total}</span>}
       </button>
       {isOpen && (
         <DuePopout id={POPOUT_ID} place={place} isHome={route === 'home'} onClose={close} />
