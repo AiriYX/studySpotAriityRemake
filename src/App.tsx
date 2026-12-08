@@ -1,4 +1,5 @@
 import { DueBanner } from './components/DueBanner';
+import { FloatingClementine } from './components/FloatingClementine';
 import { PlannerLayout } from './components/PlannerLayout';
 import { Toast } from './components/Toast';
 import { DecidePage } from './pages/decide/DecidePage';
@@ -12,10 +13,14 @@ import { useLiveSky } from './state/useLiveSky';
 import { useRoute, type Route } from './state/useRoute';
 
 export function App() {
+  // Read once here: each useRoute also scrolls to the top when the page changes.
+  const route = useRoute();
+
   return (
     <>
       <DueBanner />
-      <CurrentPage />
+      <CurrentPage route={route} />
+      <FloatingClementine route={route} />
       <Toast />
     </>
   );
@@ -23,8 +28,7 @@ export function App() {
 
 const PAGES_THAT_NEED_A_NAME: Route[] = ['when', 'where', 'decide'];
 
-function CurrentPage() {
-  const route = useRoute();
+function CurrentPage({ route }: { route: Route }) {
   const { user, backendLoading, backendError, retryBackend, signOut } = usePlanner();
   const sky = useLiveSky();
 
