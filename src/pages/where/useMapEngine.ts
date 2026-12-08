@@ -34,7 +34,7 @@ export function useMapEngine({ canvas, panel, spots, selected, me }: Options) {
     onGoogleKeyRejected(() => setUseGoogle(false));
 
     const start = useGoogle ? startGoogleMap : startOpenMap;
-    start(canvas.current!, spots, getPadding(), onMove)
+    start(canvas.current!, placesToShow(spots, me), getPadding(), onMove)
       .then(result => {
         if (isClosed) return result.destroy();
         started = result;
@@ -53,11 +53,8 @@ export function useMapEngine({ canvas, panel, spots, selected, me }: Options) {
     };
   }, [useGoogle]);
 
-  /** You, plus any spots you could reasonably walk to. */
   function showMe() {
-    if (!engine || !me) return;
-    const nearby = spots.filter(spot => metersBetween(me, spot) < NEARBY_METERS);
-    engine.fit([me, ...nearby], getPadding());
+    if (engine && me) engine.fit(placesToShow(spots, me), getPadding());
   }
 
   // Go to you once, as soon as both the map and your location are ready.
@@ -74,6 +71,12 @@ export function useMapEngine({ canvas, panel, spots, selected, me }: Options) {
   }, [selected?.id]);
 
   return { engine, failed, showMe };
+}
+
+/** You and any spots you could reasonably walk to, or every spot when we don't know where you are. */
+function placesToShow(spots: Spot[], me: LatLng | null): LatLng[] {
+  if (!me) return spots;
+  return [me, ...spots.filter(spot => metersBetween(me, spot) < NEARBY_METERS)];
 }
 
 /** Slides the map if the pin or its name is cut off or under the panel. */

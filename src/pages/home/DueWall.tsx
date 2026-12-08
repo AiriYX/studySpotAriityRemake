@@ -4,42 +4,26 @@ import { usePlanner } from '../../state/PlannerContext';
 import { AddDueDialog } from './AddDueDialog';
 import { DueCard } from './DueCard';
 
-/** Your exams, quizzes and assignments as countdown cards, soonest first. */
+/** Your exams, quizzes and assignments as sticky notes, soonest first. */
 export function DueWall({ ref }: { ref: Ref<HTMLElement> }) {
   const { due, user } = usePlanner();
   const [isAdding, setIsAdding] = useState(false);
 
   return (
-    <section className="due" ref={ref} aria-label="Exam countdown">
-      <div className="due-head">
-        <h2>Exam countdown</h2>
-        {user ? (
-          <button
-            className="btn"
-            onClick={() => setIsAdding(true)}
-            disabled={due.loading || due.pending}
-          >
-            <Plus size={18} />
-            Add a due date
-          </button>
-        ) : (
-          <a className="btn" href="#/signin">
-            Sign in to add a due date
-          </a>
-        )}
-      </div>
+    <section className="due" ref={ref} aria-labelledby="due-title">
+      <h2 id="due-title">Due dates</h2>
 
       {due.error && (
-        <div>
+        <div className="due-error">
           <p role="alert">{due.error}</p>
-          <button className="btn pale" onClick={due.retry} disabled={due.pending}>
+          <button className="text" onClick={due.retry} disabled={due.pending}>
             Try again
           </button>
         </div>
       )}
       {due.loading ? (
-        <p role="status">Loading your countdowns…</p>
-      ) : due.upcoming.length ? (
+        <p role="status">Loading your due dates…</p>
+      ) : (
         <ul>
           {due.upcoming.map(item => (
             <DueCard
@@ -49,9 +33,14 @@ export function DueWall({ ref }: { ref: Ref<HTMLElement> }) {
               disabled={due.pending}
             />
           ))}
+          <li className="due-add">
+            <button onClick={() => setIsAdding(true)} disabled={due.pending}>
+              <Plus size={22} />
+              <b>Add a due date</b>
+              {!due.upcoming.length && <span>Exam, quiz or assignment</span>}
+            </button>
+          </li>
         </ul>
-      ) : (
-        <p>Nothing due yet. Add your next exam, quiz or assignment.</p>
       )}
 
       {isAdding && user && <AddDueDialog key={user.id} onClose={() => setIsAdding(false)} />}
