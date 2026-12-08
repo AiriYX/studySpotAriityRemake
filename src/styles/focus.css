@@ -68,6 +68,33 @@
   cursor: pointer;
 }
 
+/* Rain while the Rain sound is on: fills the room, behind the timer and the buddies. */
+.focus .shower {
+  inset: 0;
+  mask-image: none;
+  pointer-events: none;
+  animation: rain-in 1.2s ease;
+}
+
+/* A second layer, offset and slower, so the drops don't line up in a grid. */
+.focus .shower + .shower .drops {
+  background-position: 53px 31px;
+  animation-duration: 1.7s;
+  opacity: 0.55;
+}
+
+@keyframes rain-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .focus .shower {
+    display: none;
+  }
+}
+
 .focus .table {
   margin-top: 56px;
 }
