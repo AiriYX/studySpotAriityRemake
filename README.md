@@ -18,7 +18,7 @@ The React app runs on localhost; Supabase hosts authentication, PostgreSQL, the 
 5. Keep the Email provider enabled. Configure the project's minimum password length as at least eight characters. With email confirmation enabled, users must follow the confirmation email before signing in. For public use, configure custom SMTP and appropriate Auth rate limits.
 6. Restart `npm run dev`, open `#/signin`, and create an account. A fresh account gets an empty group with the five starter places, with no hours or votes. Guests start empty too.
 
-Open **Group** to rename your group, copy its invitation, or create/switch groups. Test sharing with a second account in another browser profile: open the invitation, sign in, and join. Availability, suggestions, votes, and confirmed sessions should update in both browsers. Realtime uses the `study_groups` table; the app also refreshes on focus, reconnection, and every 15 seconds to recover missed events.
+Open **Group** to rename your group, copy its invitation, paste a friend's invite link or code, or create/switch groups. Test sharing with a second account in another browser profile: open the invitation, sign in, and join. Availability, suggestions, votes, and confirmed sessions should update in both browsers. Realtime uses the `study_groups` table; the app also refreshes on focus, reconnection, and every 15 seconds to recover missed events.
 
 Only group members can read a group's data. Database functions derive the acting user from Supabase Auth, so members cannot submit someone else's availability or votes. Only the owner can rename the group, remove other members, or disable an old invite link. Any member can suggest/remove places and confirm/reopen a session. Treat invite links as private: anyone with a valid link and an account can join, up to eight people.
 
@@ -72,7 +72,9 @@ Run `npm run format` to tidy the code and `npm run build` to check it.
 - **Focus room:** study timer with sounds generated in the browser (`src/pages/focus`, `src/lib/sound.ts`). Each person runs their own timer.
 - **Invite picture:** a PNG drawn in the browser (`src/pages/decide/drawInvite.tsx`).
 - **Schedule import:** reads `.ics` files and text-based PDFs in the browser (`src/lib/schedule`); nothing is uploaded. Scanned PDFs are not supported.
-- **Place search:** Photon by Komoot. The text typed in "Suggest a place" is sent there.
+- **Your location:** the Where page asks the browser for it, shows you as a blue dot and measures walking times from you. It is never saved or shared with the group. Without permission everything is based on City College.
+- **Place search:** Photon by Komoot. It gets the text you type and your location rounded to about 100 m.
+- **Gemini's pick:** finds real cafés and libraries near you with Photon, then Gemini chooses one for your time, weather and group size. Needs `GEMINI_API_KEY` in `.env.local`. Gemini gets only place names, walking times and session details. The key stays in the Vite server (`server/geminiPick.js`), so a static host such as GitHub Pages can't run this; move that file's logic to a server function, such as a Supabase Edge Function, before deploying.
 - **Accounts and shared groups:** Supabase email/password sign-up and sign-in when configured. Availability, votes, added spots, group membership, and confirmed sessions persist in PostgreSQL.
 - **Invitations and live sync:** signed-in users share one group through a private invitation link. Changes sync between members. In guest mode, data stays in browser storage and invitations carry a separate snapshot.
 
@@ -80,4 +82,4 @@ Run `npm run format` to tidy the code and `npm run build` to check it.
 
 - **Google sign-in is not connected.** Authentication currently uses Supabase email/password.
 - **Seat numbers are sample estimates** (`src/lib/seats.ts`). Google's Places API has no popular-times field, so this needs another source.
-- Opening hours are not checked. Walking times and weather are for City College (`CAMPUS` in `src/lib/config.ts`).
+- Opening hours are not checked. Weather is for City College (`CAMPUS` in `src/lib/config.ts`).

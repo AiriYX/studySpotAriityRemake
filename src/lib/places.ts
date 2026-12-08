@@ -2,20 +2,23 @@ import { CAMPUS } from './config';
 import type { LatLng, PlaceKind, Spot } from './types';
 
 const METERS_PER_DEGREE = 111320;
+const METERS_PER_MILE = 1609;
 const WALKING_METERS_PER_MINUTE = 80;
 const STREETS_DETOUR = 1.3; // streets are longer than a straight line
 
-function walkMinutes(place: LatLng) {
-  const north = (place.lat - CAMPUS.lat) * METERS_PER_DEGREE;
-  const east =
-    (place.lng - CAMPUS.lng) * METERS_PER_DEGREE * Math.cos((CAMPUS.lat * Math.PI) / 180);
-  return Math.round((Math.hypot(east, north) * STREETS_DETOUR) / WALKING_METERS_PER_MINUTE);
+/** In a straight line. */
+export function metersBetween(place: LatLng, from: LatLng) {
+  const north = (place.lat - from.lat) * METERS_PER_DEGREE;
+  const east = (place.lng - from.lng) * METERS_PER_DEGREE * Math.cos((from.lat * Math.PI) / 180);
+  return Math.hypot(east, north);
 }
 
-export function walkText(place: LatLng) {
-  const minutes = walkMinutes(place);
-  if (minutes < 2) return 'on campus';
-  if (minutes > 90) return 'far away';
+/** How far to walk from you, or from campus when we don't know where you are. */
+export function walkText(place: LatLng, me: LatLng | null) {
+  const meters = metersBetween(place, me ?? CAMPUS);
+  const minutes = Math.round((meters * STREETS_DETOUR) / WALKING_METERS_PER_MINUTE);
+  if (minutes < 2) return me ? 'right by you' : 'on campus';
+  if (minutes > 90) return `${Math.round(meters / METERS_PER_MILE)} miles away`;
   return `${minutes} min walk`;
 }
 
@@ -32,9 +35,35 @@ export const isSamePlace = (spot: Spot, place: Place) =>
   spot.name.toLowerCase() === place.name.toLowerCase() &&
   Math.hypot(spot.lat - place.lat, spot.lng - place.lng) < 0.003;
 
-/** Place search by Photon (OpenStreetMap data, no key), kept to the area around campus. */
-export async function searchPlaces(query: string, signal: AbortSignal): Promise<Place[]> {
-  const { lat, lng } = CAMPUS;
+/** Hides your exact spot from the place search: about 100 meters. */
+const roughly = ({ lat, lng }: LatLng): LatLng => ({
+  lat: Math.round(lat * 1000) / 1000,
+  lng: Math.round(lng * 1000) / 1000,
+});
+
+const SAME_REGION_METERS = 80_000;
+
+/** The area to search: around you and campus, or just you when you're out of town. */
+function searchArea(near: LatLng) {
+  const corners = metersBetween(near, CAMPUS) < SAME_REGION_METERS ? [near, CAMPUS] : [near];
+  const lats = corners.map(place => place.lat);
+  const lngs = corners.map(place => place.lng);
+  return [
+    Math.min(...lngs) - 0.2,
+    Math.min(...lats) - 0.15,
+    Math.max(...lngs) + 0.2,
+    Math.max(...lats) + 0.15,
+  ].join();
+}
+
+/** Place search by Photon (OpenStreetMap data, no key). Closer places come first. */
+export async function searchPlaces(
+  query: string,
+  me: LatLng | null,
+  signal: AbortSignal,
+): Promise<Place[]> {
+  const near = roughly(me ?? CAMPUS);
+  const { lat, lng } = near;
   const url = new URL('https://photon.komoot.io/api/');
   url.search = new URLSearchParams({
     q: query,
@@ -42,7 +71,7 @@ export async function searchPlaces(query: string, signal: AbortSignal): Promise<
     lon: String(lng),
     zoom: '14',
     location_bias_scale: '0.1',
-    bbox: [lng - 0.2, lat - 0.15, lng + 0.2, lat + 0.15].join(),
+    bbox: searchArea(near),
     limit: '12',
     lang: 'en',
   }).toString();
@@ -50,11 +79,41 @@ export async function searchPlaces(query: string, signal: AbortSignal): Promise<
   const response = await fetch(url, { signal });
   if (!response.ok) throw new Error('Place search failed');
   const { features } = await response.json();
-  const places: Place[] = features.filter((f: any) => f.properties.name).map(toPlace);
+  return toPlaces(features).slice(0, 5);
+}
 
+const NEARBY_KM = [1.5, 6]; // look further out only when there's little close by
+const ENOUGH_PLACES = 3;
+
+/** Cafés and libraries around a point, closest first. Also from Photon. */
+export async function nearbyStudyPlaces(near: LatLng): Promise<Place[]> {
+  const { lat, lng } = roughly(near);
+  let places: Place[] = [];
+  for (const radius of NEARBY_KM) {
+    const url = new URL('https://photon.komoot.io/reverse');
+    url.search = new URLSearchParams([
+      ['lat', String(lat)],
+      ['lon', String(lng)],
+      ['radius', String(radius)],
+      ['limit', '30'],
+      ['lang', 'en'],
+      ['osm_tag', 'amenity:cafe'],
+      ['osm_tag', 'amenity:library'],
+    ]).toString();
+    const response = await fetch(url);
+    if (!response.ok) throw new Error('Place search failed');
+    places = toPlaces((await response.json()).features);
+    if (places.length >= ENOUGH_PLACES) break;
+  }
+  return places;
+}
+
+/** Skips places without a name and repeats. */
+function toPlaces(features: any[]) {
+  const places: Place[] = features.filter(f => f.properties.name).map(toPlace);
   const isFirstOfItsName = (place: Place, index: number) =>
     places.findIndex(p => p.name === place.name && p.address === place.address) === index;
-  return places.filter(isFirstOfItsName).slice(0, 5);
+  return places.filter(isFirstOfItsName);
 }
 
 function toPlace({ properties: info, geometry }: any): Place {
