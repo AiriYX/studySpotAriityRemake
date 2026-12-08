@@ -68,7 +68,7 @@ function CurrentPage({ route: match }: { route: ReturnType<typeof useRoute> }) {
 
   switch (route) {
     case 'home':
-      return <HomePage />;
+      return <HomePage sky={sky} />;
     case 'profile':
       return (
         <ProfilePage key={`${user!.id}:${profileUserId ?? user!.id}`} userId={profileUserId} />

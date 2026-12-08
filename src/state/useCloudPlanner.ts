@@ -20,6 +20,9 @@ export type PlanAction =
   | 'rename-group'
   | 'rotate-invite';
 
+/** What Supabase answers when a migration hasn't been run. */
+const MISSING_FUNCTION = 'PGRST202';
+
 export function useCloudPlanner() {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(!supabase);
@@ -165,6 +168,16 @@ export function useCloudPlanner() {
     setGroupId(data);
   }
 
+  /** Then loads your groups again, which opens another one or makes a new one. */
+  async function deleteGroup() {
+    if (!supabase || !userId || !groupId) throw new Error('Sign in and select a group first.');
+    const { error } = await supabase.rpc('delete_study_group', { p_group: groupId });
+    if (error?.code === MISSING_FUNCTION)
+      throw new Error('Deleting groups isn’t set up in the database yet.');
+    if (error) throw error;
+    if (activeUser.current === userId) setRetry(value => value + 1);
+  }
+
   async function joinGroup(token: string) {
     if (!supabase || !userId) throw new Error('Sign in first.');
     const joined = await supabase.rpc('join_study_group', { p_token: token });
@@ -203,6 +216,7 @@ export function useCloudPlanner() {
     switchGroup: setGroupId,
     change,
     createGroup,
+    deleteGroup,
     joinGroup,
     saveProfile,
   };

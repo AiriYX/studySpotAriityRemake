@@ -1,6 +1,6 @@
 import type { LatLng } from './types';
 
-/** City College of New York. Walking times, weather and place search are all based here. */
+/** City College of New York. Used for the weather and the map when we don't know where you are. */
 export const CAMPUS: LatLng = { lat: 40.8196, lng: -73.95 };
 export const CAMPUS_TIME_ZONE = 'America/New_York';
 

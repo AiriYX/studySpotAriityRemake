@@ -3,7 +3,7 @@ import { DueFruit } from '../../components/DueFruit';
 import { dateText } from '../../lib/dates';
 import { dueMood, shortTimeLeft, type DueItem } from '../../lib/due';
 
-/** One sticky note on your countdown wall. */
+/** One sticky note on your due date board. */
 export function DueCard({
   item,
   onRemove,
@@ -30,7 +30,7 @@ export function DueCard({
         onClick={onRemove}
         disabled={disabled}
       >
-        <X size={30} />
+        <X size={18} />
       </button>
     </li>
   );
