@@ -19,7 +19,7 @@ export function DuePopout({ id, place, isHome, onClose }: Props) {
   return (
     <section className={`due-popout ${place}`} id={id} aria-label="Due dates">
       <div className="due-popout-head">
-        <h2>Due soon</h2>
+        <h2>Your countdowns</h2>
         <button className="icon" aria-label="Close due dates" onClick={onClose}>
           <X size={24} />
         </button>
