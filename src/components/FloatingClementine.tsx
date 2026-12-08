@@ -6,7 +6,7 @@ import { Clementine } from './Clementine';
 import { DuePopout } from './DuePopout';
 
 // Every page except sign in. '' is the home page.
-const PAGES_WITH_CLEMENTINE: Route[] = ['', 'when', 'where', 'decide', 'focus'];
+const PAGES_WITH_CLEMENTINE: Route[] = ['', 'when', 'where', 'decide', 'focus', 'profile'];
 const POPOUT_ID = 'due-popout';
 
 /** A button in the corner that pops out the due dates. */

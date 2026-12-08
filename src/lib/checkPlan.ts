@@ -1,4 +1,5 @@
 import { FIRST_HOUR, LAST_HOUR, MAX_PEOPLE, SESSION_LENGTHS } from './config';
+import { isAvatar } from './avatars';
 import type { Decided, Person, PlaceKind, Plan, Spot } from './types';
 
 const MAX_SPOTS = 40;
@@ -52,6 +53,8 @@ function toNumber(value: unknown, max: number) {
 const toPerson = (person: any): Person => ({
   id: toText(person.id),
   name: toText(person.name, 20),
+  ...(isAvatar(person.avatar) ? { avatar: person.avatar } : {}),
+  ...(typeof person.bio === 'string' ? { bio: person.bio.slice(0, 300) } : {}),
 });
 
 const toSpot = (spot: any): Spot => ({
