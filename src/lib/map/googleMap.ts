@@ -16,7 +16,7 @@ export const onGoogleKeyRejected = (callback: () => void) => {
 let loading: Promise<void> | undefined;
 
 /** Adds Google's script to the page once. */
-function loadGoogleMaps() {
+export function loadGoogleMaps() {
   loading ??= new Promise<void>((resolve, reject) => {
     callbacks.studyspotMapReady = resolve;
     const script = document.createElement('script');
