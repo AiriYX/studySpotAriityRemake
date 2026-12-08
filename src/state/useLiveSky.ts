@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { dayKey, slotKey, timeText } from '../lib/dates';
-import { campusClock, toClockTime, toSkyHour } from '../lib/sky';
+import { campusClock, deviceClock, toClockTime, toSkyHour } from '../lib/sky';
 import { fallingNow } from '../lib/weather';
 import { usePlanner } from './PlannerContext';
 
@@ -8,16 +8,21 @@ const ONE_MINUTE = 60_000;
 
 export type LiveSky = ReturnType<typeof useLiveSky>;
 
-/** The sky over campus right now, until someone drags the sun to another time. */
+/**
+ * The sky where you are, or over campus when we don't know. It's live until someone drags
+ * the sun to another time.
+ */
 export function useLiveSky() {
-  const { forecast, sunTimes } = usePlanner();
-  const [clock, setClock] = useState(campusClock);
+  const { forecast, forecastIsForMe, sunTimes } = usePlanner();
+  const readClock = forecastIsForMe ? deviceClock : campusClock;
+  const [clock, setClock] = useState(readClock);
   const [draggedHour, setDraggedHour] = useState<number | null>(null);
 
   useEffect(() => {
-    const timer = setInterval(() => setClock(campusClock()), ONE_MINUTE);
+    setClock(readClock());
+    const timer = setInterval(() => setClock(readClock()), ONE_MINUTE);
     return () => clearInterval(timer);
-  }, []);
+  }, [readClock]);
 
   const weatherNow = forecast?.[slotKey(dayKey(new Date()), Math.floor(clock))];
   const liveHour = toSkyHour(clock, sunTimes);
@@ -30,6 +35,7 @@ export function useLiveSky() {
     label: isLive
       ? `Live sky: ${timeText(Math.floor(clock * 60))} in New York${weatherNow ? `, ${weatherNow.temp}°` : ''}`
       : timeText(toNearestQuarterHour(toClockTime(draggedHour, sunTimes))),
+    weatherNow,
     falling: fallingNow(weatherNow),
     dragTo: setDraggedHour,
     backToNow: () => setDraggedHour(null),

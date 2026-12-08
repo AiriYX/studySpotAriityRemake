@@ -1,7 +1,7 @@
-import { CAMPUS, HOURS } from './config';
+import { HOURS } from './config';
 import { isPast, slotKey } from './dates';
 import type { SunTimes } from './sky';
-import type { Session } from './types';
+import type { LatLng, Session } from './types';
 
 /** `rainChance` is a percentage. `code` is a WMO weather code. */
 export type HourWeather = { temp: number; rainChance: number; code: number };
@@ -23,11 +23,11 @@ const FIRST_CLOUDY_CODE = 2; // 0 and 1 are clear
 const FREEZING = 31;
 
 /** Forecast from Open-Meteo, which needs no key. */
-export async function loadForecast(signal: AbortSignal) {
+export async function loadForecast({ lat, lng }: LatLng, signal: AbortSignal) {
   const url = new URL('https://api.open-meteo.com/v1/forecast');
   url.search = new URLSearchParams({
-    latitude: String(CAMPUS.lat),
-    longitude: String(CAMPUS.lng),
+    latitude: String(lat),
+    longitude: String(lng),
     hourly: 'temperature_2m,precipitation_probability,weather_code',
     daily: 'sunrise,sunset',
     temperature_unit: 'fahrenheit',
@@ -101,7 +101,14 @@ export function dayWeather(forecast: Forecast | null, day: string) {
     .map(hour => forecast?.[slotKey(day, hour)])
     .filter(weather => weather !== undefined);
   if (!hours.length) return null;
-  return { kind: summarize(hours).kind, high: Math.max(...hours.map(weather => weather.temp)) };
+  return {
+    kind: summarize(hours).kind,
+    high: Math.max(...hours.map(weather => weather.temp)),
+    rainChance: Math.max(...hours.map(weather => weather.rainChance)),
+  };
 }
+
+/** What a single hour looks like. */
+export const hourKind = (hour: HourWeather) => summarize([hour]).kind;
 
 export const rainOrSnow = (weather: SessionWeather) => (weather.snow ? 'Snow' : 'Rain');

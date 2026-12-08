@@ -1,156 +1,4 @@
-/* Exam countdown wall, reminder banner and the floating clementine. */
-
-.due {
-  width: min(1180px, 100%);
-  margin: 0 auto;
-  padding: clamp(24px, 3vw, 40px) 20px 0;
-}
-
-.due + .landing-cta {
-  padding-top: clamp(32px, 5vw, 64px);
-}
-
-.due-head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 12px;
-}
-
-.due h2 {
-  font-size: clamp(30px, 4vw, 50px);
-  letter-spacing: -0.04em;
-  line-height: 1.1;
-}
-
-/* Each due date is a taped sticky note with a fruit on it. */
-
-/* One row that scrolls sideways. The padding leaves room for the tape, tilt and shadow. */
-.due ul {
-  display: flex;
-  gap: 32px;
-  margin: 0 -16px;
-  padding: 28px 16px 36px;
-  overflow-x: auto;
-  overflow-anchor: none;
-  list-style: none;
-}
-
-/* Keeps the scrollbar visible, so it's clear there are more cards. */
-.due ul::-webkit-scrollbar {
-  height: 12px;
-}
-
-.due ul::-webkit-scrollbar-track {
-  margin-inline: 16px;
-  border-radius: 6px;
-  background: var(--blue);
-}
-
-.due ul::-webkit-scrollbar-thumb {
-  border-radius: 6px;
-  background: var(--green);
-}
-
-.due li {
-  position: relative;
-  display: flex;
-  flex: 0 0 min(272px, 80%);
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  min-height: 424px;
-  padding: 40px 14px 26px;
-  border-radius: 10px;
-  box-shadow: 0 14px 24px #174b4c29;
-  text-align: center;
-  transform: rotate(-2deg);
-}
-
-.due li:nth-child(3n + 2) {
-  transform: rotate(1.5deg);
-}
-
-.due li:nth-child(3n) {
-  transform: rotate(-1deg);
-}
-
-/* The strip of tape. */
-.due li::before {
-  content: '';
-  position: absolute;
-  top: -18px;
-  left: 34%;
-  width: 32%;
-  height: 38px;
-  background: #cfe6f5d9;
-}
-
-.due li.mood-today {
-  background: #ffd08f;
-}
-
-.due li.mood-soon {
-  background: #ffe58a;
-}
-
-.due li.mood-later {
-  background: #d8ebb0;
-}
-
-.due-fruit {
-  width: 176px;
-  height: 176px;
-}
-
-.due-left,
-.due-name {
-  font-family: 'Baloo 2', Poppins, sans-serif;
-  overflow-wrap: anywhere;
-}
-
-.due-left {
-  font-size: 64px;
-  font-weight: 800;
-  line-height: 1.05;
-}
-
-.due-name {
-  font-size: 30px;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.due-when {
-  margin-top: auto;
-  font-size: 22px;
-  line-height: 1.35;
-}
-
-.due-when span {
-  display: block;
-}
-
-.due-remove {
-  position: absolute;
-  top: 16px;
-  right: 12px;
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  transition: background 0.15s;
-}
-
-/* A shaded box shows what you're about to close. */
-.due-remove:hover,
-.due-remove:focus-visible,
-.due-remove:active {
-  background: #174b4c2e;
-}
+/* The due date form, reminder banner and the floating clementine. The notes are in home.css. */
 
 .due-form {
   display: grid;
@@ -170,9 +18,9 @@
   justify-content: center;
   align-items: center;
   gap: 10px;
-  padding: 6px 16px;
-  background: var(--orange);
-  color: var(--deep);
+  padding: 2px 16px;
+  background: var(--blue);
+  font-size: 15px;
 }
 
 .due-banner svg {
@@ -184,7 +32,7 @@
 }
 
 .due-banner .icon:hover {
-  background: #ffffff66;
+  background: #ffffff80;
 }
 
 /* The floating clementine starts bottom left and can be dragged to any corner. */
