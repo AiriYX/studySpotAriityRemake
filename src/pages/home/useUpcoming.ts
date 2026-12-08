@@ -7,7 +7,7 @@ const MAX_ITEMS = 3;
 
 export type UpcomingItem = BusyTime & { isStudy?: boolean };
 
-/** The next study session plus the next classes, or an example week for new visitors. */
+/** The next study session plus the next classes, or an example week to get started. */
 export function useUpcoming(): { items: UpcomingItem[]; isExample: boolean } {
   const { plan, schedule } = usePlanner();
   const { decided } = plan;

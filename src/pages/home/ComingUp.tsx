@@ -1,17 +1,16 @@
-import type { Ref } from 'react';
 import { Buddy } from '../../components/buddies/Buddy';
 import { ImportSchedule } from '../../components/import-schedule/ImportSchedule';
 import { friendlyDayText, timeText } from '../../lib/dates';
 import { usePlanner } from '../../state/PlannerContext';
 import type { UpcomingItem } from './useUpcoming';
 
-type Props = { ref: Ref<HTMLElement>; items: UpcomingItem[]; isExample: boolean };
+type Props = { items: UpcomingItem[]; isExample: boolean };
 
-/** The next few things on the calendar, with a button to add a class schedule. */
-export function ComingUp({ ref, items, isExample }: Props) {
+/** The next few things on your home calendar, with a button to add a class schedule. */
+export function ComingUp({ items, isExample }: Props) {
   const { schedule, forgetSchedule } = usePlanner();
   return (
-    <section className="soon" ref={ref} aria-label="Coming up">
+    <section className="soon" aria-label="Coming up">
       <div className="soon-head">
         <h2>Coming up</h2>
         {isExample && <small>Example week</small>}

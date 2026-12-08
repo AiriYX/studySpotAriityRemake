@@ -50,7 +50,7 @@ export function DuePopout({ id, isHome, onClose }: Props) {
           {hasDates ? 'Jump to countdown' : 'Add one below'}
         </button>
       ) : (
-        <a className="btn" href="#/" onClick={askForDueWall}>
+        <a className="btn" href="#/home" onClick={askForDueWall}>
           {hasDates ? 'See all on homepage' : 'Add one on the homepage'}
         </a>
       )}
