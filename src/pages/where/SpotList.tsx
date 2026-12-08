@@ -1,14 +1,17 @@
 import { ExternalLink, Heart, Trash2 } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import { BuddyRow } from '../../components/buddies/BuddyRow';
 import { googleMapsUrl, walkText } from '../../lib/places';
 import { seatsTaken, seatsText } from '../../lib/seats';
 import { listNames } from '../../lib/text';
-import type { Session, Spot } from '../../lib/types';
+import type { LatLng, Session, Spot } from '../../lib/types';
 import { countVotes, votersFor } from '../../lib/votes';
 import { rainOrSnow, sessionWeather } from '../../lib/weather';
 import { usePlanner } from '../../state/PlannerContext';
 
-export function SpotList({ session, selected }: { session: Session; selected?: Spot }) {
+type ListProps = { session: Session; selected?: Spot; me: LatLng | null };
+
+export function SpotList({ session, selected, me }: ListProps) {
   const { plan } = usePlanner();
   return (
     <ul className="spots">
@@ -18,29 +21,36 @@ export function SpotList({ session, selected }: { session: Session; selected?: S
           spot={spot}
           session={session}
           isSelected={spot.id === selected?.id}
+          me={me}
         />
       ))}
     </ul>
   );
 }
 
-type RowProps = { spot: Spot; session: Session; isSelected: boolean };
+type RowProps = { spot: Spot; session: Session; isSelected: boolean; me: LatLng | null };
 
 /** One place: how full it gets, how far it is and who voted for it. */
-function SpotRow({ spot, session, isSelected }: RowProps) {
+function SpotRow({ spot, session, isSelected, me }: RowProps) {
   const { plan, actor, forecast, choose, toggleVote, removeSpot } = usePlanner();
   const taken = seatsTaken(spot, session);
   const weather = sessionWeather(forecast, session);
   const voters = votersFor(plan, spot);
   const hasVoted = voters.includes(actor);
 
+  // Tapping a pin on the map brings its row into view.
+  const row = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    if (isSelected) row.current?.scrollIntoView({ block: 'nearest' });
+  }, [isSelected]);
+
   const details =
     spot.kind === 'Outdoors' && weather?.wet
       ? `Outdoors, ${rainOrSnow(weather).toLowerCase()} likely`
-      : `${seatsText(taken)}, ${walkText(spot)}`;
+      : `${seatsText(taken)}, ${walkText(spot, me)}`;
 
   return (
-    <li className={isSelected ? 'on' : ''}>
+    <li ref={row} className={isSelected ? 'on' : ''}>
       <button className="name" aria-pressed={isSelected} onClick={() => choose({ spot: spot.id })}>
         <b>{spot.name}</b>
         <span>{details}</span>
