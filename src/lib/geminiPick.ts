@@ -1,5 +1,6 @@
 import { CAMPUS } from './config';
-import { nearbyStudyPlaces, walkText, type Place } from './places';
+import { walkText, type Place } from './places';
+import { nearbyStudyPlaces } from './placeSearch';
 import type { LatLng } from './types';
 
 export type GeminiPick = { place: Place; reason: string; walk: string };
