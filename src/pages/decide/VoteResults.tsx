@@ -8,7 +8,7 @@ import { VoteBar } from './VoteBar';
 /** The vote count, a way to break ties, and the button that makes it final. */
 export function VoteResults() {
   const { plan, tieBreakerId, breakTieWith, confirmSession } = usePlanner();
-  const { session, sessionText, peopleFree } = useSession();
+  const { session, hasTime, sessionText, peopleFree } = useSession();
 
   const leaders = spotsInFirstPlace(plan);
   const isTie = leaders.length > 1;
@@ -23,7 +23,7 @@ export function VoteResults() {
   return (
     <main className="tally">
       <h1>{headline(leaders, winner)}</h1>
-      <p>{nextStep(leaders, sessionText)}</p>
+      <p>{nextStep(leaders, hasTime ? sessionText : null)}</p>
       {leaders.length > 0 && (
         <ol>
           {spotsWithVotes.map(spot => (
@@ -40,7 +40,12 @@ export function VoteResults() {
         </ol>
       )}
       <div className="row">
-        {winner && (
+        {winner && !hasTime && (
+          <a className="btn" href="#/when">
+            Pick a time
+          </a>
+        )}
+        {winner && hasTime && (
           <button
             className="btn"
             onClick={() =>
@@ -73,8 +78,9 @@ function headline(leaders: Spot[], winner: Spot | undefined) {
   return leaders.length > 1 ? `${winner.name} breaks the tie` : `${winner.name} is in the lead`;
 }
 
-function nextStep(leaders: Spot[], sessionText: string) {
+function nextStep(leaders: Spot[], sessionText: string | null) {
   if (!leaders.length) return 'Go back and tap a heart on the places you like.';
   if (leaders.length > 1) return 'Tap one of the tied places, or leave it to luck.';
+  if (!sessionText) return 'Mark when you’re free, then you can make it final.';
   return `For ${sessionText}. Confirm to make it final.`;
 }

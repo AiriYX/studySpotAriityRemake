@@ -31,7 +31,6 @@ export function checkPlan(data: any): Plan | null {
         spots.map(({ id }) => [id, unique((data.votes?.[id] ?? []).filter(isPerson))]),
       ),
       decided: toDecided(data.decided, isPerson),
-      sample: !!data.sample,
     };
   } catch {
     return null;

@@ -1,5 +1,5 @@
 import { checkPlan } from './checkPlan';
-import { samplePlan } from './samplePlan';
+import { hasOldExampleFriends, newPlan } from './newPlan';
 import { readJson, removeKey, writeJson } from './storage';
 import type { Plan } from './types';
 
@@ -10,7 +10,10 @@ const PENDING_INVITE = 'studyspot-pending-invite';
 
 export function loadPlan(): Plan {
   const saved = checkPlan(readJson(localStorage, PLAN_KEY));
-  return saved && !saved.sample ? saved : samplePlan();
+  if (!saved) return newPlan();
+  // Clear out the old made-up group, but keep any places that were added.
+  if (hasOldExampleFriends(saved)) return { ...newPlan(), spots: saved.spots };
+  return saved;
 }
 
 export const savePlan = (plan: Plan) => writeJson(localStorage, PLAN_KEY, plan);
@@ -36,7 +39,7 @@ export const makeGroupInviteLink = (token: string) =>
   `${location.origin}${location.pathname}${GROUP_LINK_START}${token}`;
 
 export function makeInviteLink(plan: Plan) {
-  const packed = toUrlSafeBase64(JSON.stringify({ ...plan, sample: false }));
+  const packed = toUrlSafeBase64(JSON.stringify(plan));
   return `${location.origin}${location.pathname}${LINK_START}${packed}`;
 }
 

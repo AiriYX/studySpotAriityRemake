@@ -1,5 +1,4 @@
 import { MAX_PEOPLE } from './config';
-import { samplePlan } from './samplePlan';
 import { newId } from './text';
 import type { Decided, Person, Plan, Spot } from './types';
 
@@ -60,13 +59,6 @@ export function removePerson(plan: Plan, personId: string): Plan {
     decided: plan.decided && { ...plan.decided, who: without(plan.decided.who, personId) },
   };
 }
-
-export const startOver = (you: Person): Plan => ({
-  ...samplePlan(),
-  people: [you],
-  free: {},
-  votes: {},
-});
 
 export const setDecided = (plan: Plan, decided: Decided | undefined): Plan => ({
   ...plan,
