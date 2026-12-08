@@ -50,6 +50,18 @@ New projects should run all three migration files in order. History starts with
 the currently confirmed session and future confirmations; older overwritten
 sessions cannot be recovered.
 
+## Exam countdowns
+
+Run `supabase\migrations\202612080004_due_items.sql` after the profile migrations.
+Signed-in countdowns are private to the account and stored in PostgreSQL. Logging
+out hides the cards, reminders, and popout entries immediately without deleting
+the database rows; signing back in restores them, including on another device.
+Other accounts cannot read or remove them. Updates reload on focus, reconnection,
+and every minute.
+
+Older browser-only countdowns are not imported. Guest countdowns stay separate
+in this browser and are cleared when the guest logs out.
+
 ## Where things are
 
 | Folder                | What's in it                                                                         |

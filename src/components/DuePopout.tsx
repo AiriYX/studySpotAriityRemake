@@ -25,7 +25,17 @@ export function DuePopout({ id, isHome, onClose }: Props) {
         </button>
       </div>
 
-      {hasDates ? (
+      {due.error && (
+        <div>
+          <p role="alert">{due.error}</p>
+          <button className="btn pale" onClick={due.retry} disabled={due.pending}>
+            Try again
+          </button>
+        </div>
+      )}
+      {due.loading ? (
+        <p role="status">Loading your countdowns…</p>
+      ) : hasDates ? (
         <ul tabIndex={0} aria-label="Due dates list">
           {due.upcoming.map(item => (
             <DueRow key={item.id} item={item} />
