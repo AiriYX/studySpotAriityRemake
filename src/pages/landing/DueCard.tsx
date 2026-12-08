@@ -8,7 +8,7 @@ export function DueCard({ item, onRemove }: { item: DueItem; onRemove: () => voi
   const mood = dueMood(item);
 
   return (
-    <li className={mood}>
+    <li className={`mood-${mood}`}>
       <DueFruit mood={mood} />
       <b className="due-left">{shortTimeLeft(item.day)}</b>
       <span className="due-name">{item.title}</span>
@@ -17,7 +17,7 @@ export function DueCard({ item, onRemove }: { item: DueItem; onRemove: () => voi
         <span>{dateText(item.day)}</span>
       </span>
       <button className="due-remove" aria-label={`Remove ${item.title}`} onClick={onRemove}>
-        <X size={36} />
+        <X size={30} />
       </button>
     </li>
   );

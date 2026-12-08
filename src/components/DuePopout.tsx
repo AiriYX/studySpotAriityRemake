@@ -3,10 +3,18 @@ import { askForDueWall } from '../lib/due';
 import { usePlanner } from '../state/PlannerContext';
 import { DueRow } from './DueRow';
 
+type Props = { id: string; isHome: boolean; onClose: () => void };
+
 /** Upcoming due dates, soonest first, in a list that scrolls. */
-export function DuePopout({ id, onClose }: { id: string; onClose: () => void }) {
+export function DuePopout({ id, isHome, onClose }: Props) {
   const { due } = usePlanner();
   const hasDates = due.upcoming.length > 0;
+
+  // Already home, so there's no page to open: just scroll down to the countdown.
+  function showWall() {
+    onClose();
+    document.querySelector('.due')?.scrollIntoView({ behavior: 'smooth' });
+  }
 
   return (
     <section className="due-popout" id={id} aria-label="Due dates">
@@ -27,9 +35,15 @@ export function DuePopout({ id, onClose }: { id: string; onClose: () => void }) 
         <p>Nothing due yet.</p>
       )}
 
-      <a className="btn" href="#/" onClick={askForDueWall}>
-        {hasDates ? 'See all on homepage' : 'Add one on the homepage'}
-      </a>
+      {isHome ? (
+        <button className="btn" onClick={showWall}>
+          {hasDates ? 'Jump to countdown' : 'Add one below'}
+        </button>
+      ) : (
+        <a className="btn" href="#/" onClick={askForDueWall}>
+          {hasDates ? 'See all on homepage' : 'Add one on the homepage'}
+        </a>
+      )}
     </section>
   );
 }
