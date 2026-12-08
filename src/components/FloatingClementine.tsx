@@ -11,7 +11,7 @@ const POPOUT_ID = 'due-popout';
 
 /** A button in a corner that pops out the due dates. Drag it to move it. */
 export function FloatingClementine({ route }: { route: Route }) {
-  const { due, user, backendLoading } = usePlanner();
+  const { due, user, you, buddyNumber, backendLoading } = usePlanner();
   const [isOpen, setIsOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
 
@@ -59,7 +59,7 @@ export function FloatingClementine({ route }: { route: Route }) {
           if (!endedDrag()) setIsOpen(!isOpen);
         }}
       >
-        <Clementine />
+        <Clementine number={buddyNumber(you)} />
         {total > 0 && <span className={`clementine-count ${soon ? 'urgent' : ''}`}>{total}</span>}
       </button>
       {isOpen && (
