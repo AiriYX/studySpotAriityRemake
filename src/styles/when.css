@@ -499,3 +499,156 @@
     font-size: 11px;
   }
 }
+
+/* Bigger text and calendar on tablets and computers. Phones keep their sizes. */
+@media (min-width: 741px) {
+  .page-when main {
+    width: 100%;
+    max-width: 1640px;
+    padding-bottom: 40px;
+  }
+
+  .page-when h1 {
+    font-size: clamp(32px, 3.2vw, 46px);
+  }
+
+  .page-when .crew {
+    min-height: 52px;
+    padding: 0 22px;
+    font-size: 18px;
+  }
+
+  .page-when .cal {
+    padding: 24px 28px;
+    font-size: 18px;
+  }
+
+  .page-when .tip .pal {
+    width: 40px;
+  }
+
+  .page-when .tip select {
+    min-height: 44px;
+    font-size: 18px;
+  }
+
+  .page-when .plain {
+    min-height: 46px;
+    padding: 0 20px;
+  }
+
+  .page-when .cal .icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .page-when .weeks-nav span {
+    min-width: 128px;
+  }
+
+  .page-when .grid {
+    grid-template-columns: 62px repeat(7, minmax(0, 1fr));
+    grid-template-rows: auto repeat(13, clamp(34px, 4.4vh, 46px));
+    column-gap: 10px;
+  }
+
+  .page-when .day span {
+    font-size: 16px;
+  }
+
+  .page-when .day b {
+    width: 36px;
+    height: 36px;
+    border-radius: 18px;
+    font-size: 21px;
+  }
+
+  .page-when .day-weather svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .page-when .hour {
+    font-size: 15px;
+  }
+
+  .page-when .face {
+    width: 44px;
+  }
+
+  .page-when .session {
+    font-size: 16px;
+  }
+
+  .page-when .legend {
+    gap: 10px;
+    font-size: 17px;
+  }
+
+  .page-when .weather-key {
+    gap: 10px 22px;
+  }
+
+  .page-when .weather-key svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .page-when .weather-key small {
+    font-size: 14px;
+  }
+
+  .page-when .mini {
+    height: 22px;
+  }
+
+  .page-when .chosen,
+  .page-when .scale i {
+    width: 32px;
+    height: 22px;
+  }
+
+  .page-when .best {
+    margin-top: 32px;
+    font-size: 19px;
+  }
+
+  .page-when .best h2 {
+    font-size: 28px;
+  }
+
+  .page-when .best .switch button {
+    min-height: 42px;
+    padding: 0 18px;
+    font-size: 17px;
+  }
+
+  .page-when .option {
+    padding: 18px 20px;
+  }
+
+  .page-when .option b {
+    font-size: 22px;
+  }
+
+  .page-when .option > span,
+  .page-when .option em {
+    font-size: 17px;
+  }
+
+  .page-when .option .faces .pal {
+    width: 27px;
+  }
+
+  .page-when .best > .btn {
+    min-height: 56px;
+    font-size: 19px;
+  }
+}
+
+/* Wide screens use the extra room, while staying clear of the floating clementine. */
+@media (min-width: 1100px) {
+  .page-when main {
+    padding-inline: 132px;
+  }
+}
