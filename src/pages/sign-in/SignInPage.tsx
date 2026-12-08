@@ -2,16 +2,45 @@ import type { FormEvent } from 'react';
 import { Brand } from '../../components/Brand';
 import { BuddyTable } from '../../components/buddies/BuddyTable';
 import { Cloud } from '../../components/scenery/Cloud';
+import { useState } from 'react';
+import { errorText } from '../../lib/supabase';
 import { usePlanner } from '../../state/PlannerContext';
 
-/** PLACEHOLDER: nothing is checked or sent anywhere. Swap `signIn` for a real auth provider. */
 export function SignInPage() {
-  const { signIn, say } = usePlanner();
+  const { signIn, authenticate, backendConfigured, groupInvite } = usePlanner();
+  const [creating, setCreating] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const name = String(new FormData(event.currentTarget).get('name')).trim();
-    signIn(name || 'You');
+    if (pending) return;
+    const form = new FormData(event.currentTarget);
+    const name = String(form.get('name') ?? '').trim();
+    if (!backendConfigured) {
+      signIn(name || 'You');
+      return;
+    }
+    setPending(true);
+    setError('');
+    setMessage('');
+    try {
+      const signedIn = await authenticate(
+        name,
+        String(form.get('email')).trim(),
+        String(form.get('password')),
+        creating,
+      );
+      if (!signedIn) {
+        setMessage('Check your email to confirm your account, then sign in here.');
+        setCreating(false);
+      }
+    } catch (error) {
+      setError(errorText(error));
+    } finally {
+      setPending(false);
+    }
   }
 
   return (
@@ -26,30 +55,77 @@ export function SignInPage() {
         />
       </div>
 
-      <form autoComplete="off" onSubmit={submit}>
-        <h1>Save your seat</h1>
-        <button
-          type="button"
-          className="btn pale wide"
-          onClick={() => say('Google sign-in isn’t connected yet.')}
-        >
-          Continue with Google
+      <form onSubmit={submit} aria-busy={pending}>
+        <h1>{creating || !backendConfigured ? 'Save your seat' : 'Welcome back'}</h1>
+        {groupInvite && (
+          <p>
+            {backendConfigured
+              ? 'Sign in or create an account to join your friend’s live group.'
+              : 'This is a live group invitation. Configure Supabase first to join it.'}
+          </p>
+        )}
+        {(creating || !backendConfigured) && (
+          <>
+            <label htmlFor="su-name">First name</label>
+            <input id="su-name" name="name" required maxLength={20} autoComplete="given-name" />
+          </>
+        )}
+        {backendConfigured && (
+          <>
+            <label htmlFor="su-email">Email</label>
+            <input
+              id="su-email"
+              name="email"
+              type="email"
+              required
+              placeholder="you@school.edu"
+              autoComplete="email"
+            />
+            <label htmlFor="su-pass">Password</label>
+            <input
+              id="su-pass"
+              name="password"
+              type="password"
+              required
+              minLength={8}
+              autoComplete={creating ? 'new-password' : 'current-password'}
+            />
+          </>
+        )}
+        {error && <p role="alert">{error}</p>}
+        {message && <p role="status">{message}</p>}
+        <button className="btn wide" disabled={pending}>
+          {pending
+            ? 'Please wait…'
+            : !backendConfigured
+              ? 'Continue demo'
+              : creating
+                ? 'Create account'
+                : 'Sign in'}
         </button>
-        <div className="or">or</div>
-
-        <label htmlFor="su-name">First name</label>
-        <input id="su-name" name="name" required maxLength={20} autoComplete="off" />
-        <label htmlFor="su-email">School email</label>
-        <input id="su-email" type="email" placeholder="you@school.edu" autoComplete="off" />
-        <label htmlFor="su-pass">Password</label>
-        <input id="su-pass" type="password" disabled placeholder="Not needed in the demo" />
-
-        <button className="btn wide">Continue</button>
-        <button type="button" className="text" onClick={() => signIn('')}>
-          Look around as a guest
-        </button>
+        {backendConfigured && (
+          <button
+            type="button"
+            className="text"
+            disabled={pending}
+            onClick={() => {
+              setCreating(!creating);
+              setError('');
+              setMessage('');
+            }}
+          >
+            {creating ? 'Already have an account? Sign in' : 'New here? Create an account'}
+          </button>
+        )}
+        {!groupInvite && (
+          <button type="button" className="text" disabled={pending} onClick={() => signIn('')}>
+            Look around as a guest
+          </button>
+        )}
         <p className="fine">
-          Demo sign-in. No account is created, and only your first name is kept, in this browser.
+          {backendConfigured
+            ? 'Accounts and shared groups are saved in Supabase. Guest demo changes stay in this browser.'
+            : 'Demo mode: add your Supabase settings to enable real accounts and shared groups.'}
         </p>
       </form>
     </div>

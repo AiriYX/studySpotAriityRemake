@@ -23,8 +23,28 @@ const PAGES_THAT_NEED_A_NAME: Route[] = ['when', 'where', 'decide'];
 
 function CurrentPage() {
   const route = useRoute();
-  const { user } = usePlanner();
+  const { user, backendLoading, backendError, retryBackend, signOut } = usePlanner();
   const sky = useLiveSky();
+
+  if (backendLoading)
+    return (
+      <main className="backend-state" aria-busy={!backendError}>
+        <h1>{backendError ? 'Could not load your group' : 'Loading your study group…'}</h1>
+        {backendError && (
+          <>
+            <p role="alert">{backendError}</p>
+            <button className="btn" onClick={retryBackend}>
+              Try again
+            </button>
+          </>
+        )}
+        {user && (
+          <button className="text" onClick={signOut}>
+            Sign out
+          </button>
+        )}
+      </main>
+    );
 
   if (!user && PAGES_THAT_NEED_A_NAME.includes(route)) return <SignInPage />;
 

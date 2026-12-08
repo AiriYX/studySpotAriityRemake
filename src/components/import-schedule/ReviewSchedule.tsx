@@ -1,4 +1,4 @@
-import type { FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { HOURS, LAST_HOUR } from '../../lib/config';
 import { dayKeyFromToday, hourText } from '../../lib/dates';
 import { toBusyTimes } from '../../lib/schedule/schedule';
@@ -21,7 +21,7 @@ type Props = {
   onChange: (found: FoundEvent[]) => void;
   settings: ImportSettings;
   onSettingsChange: (settings: ImportSettings) => void;
-  onSave: (schedule: Schedule) => void;
+  onSave: (schedule: Schedule) => Promise<boolean>;
   onClose: () => void;
 };
 
@@ -29,14 +29,20 @@ type Props = {
 export function ReviewSchedule(props: Props) {
   const { found, onChange, settings, onSettingsChange, onSave, onClose } = props;
   const { lastDay, start, end } = settings;
+  const [pending, setPending] = useState(false);
 
   const replace = (changed: FoundEvent) =>
     onChange(found.map(event => (event.id === changed.id ? changed : event)));
 
-  function save(event: FormEvent) {
+  async function save(event: FormEvent) {
     event.preventDefault();
-    onSave({ events: toBusyTimes(found, lastDay), start, end });
-    onClose();
+    if (pending) return;
+    setPending(true);
+    try {
+      if (await onSave({ events: toBusyTimes(found, lastDay), start, end })) onClose();
+    } finally {
+      setPending(false);
+    }
   }
 
   return (
@@ -89,8 +95,8 @@ export function ReviewSchedule(props: Props) {
           </label>
         </div>
         <div className="row">
-          <button className="btn" disabled={!found.some(event => event.included)}>
-            Fill in my free hours
+          <button className="btn" disabled={pending || !found.some(event => event.included)}>
+            {pending ? 'Saving…' : 'Fill in my free hours'}
           </button>
         </div>
         <p className="fine">

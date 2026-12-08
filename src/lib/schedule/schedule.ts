@@ -7,14 +7,17 @@ const SCHEDULE_KEY = 'studyspot-schedule';
 const MAX_DAYS_AHEAD = 200;
 const DAYS_ON_CALENDAR = 14;
 
-export function loadSchedule(): Schedule | null {
-  const saved = readJson<Schedule>(localStorage, SCHEDULE_KEY);
+const scheduleKey = (userId?: string) => (userId ? `${SCHEDULE_KEY}-${userId}` : SCHEDULE_KEY);
+
+export function loadSchedule(userId?: string): Schedule | null {
+  const saved = readJson<Schedule>(localStorage, scheduleKey(userId));
   return Array.isArray(saved?.events) ? saved : null;
 }
 
-export const saveSchedule = (schedule: Schedule) => writeJson(localStorage, SCHEDULE_KEY, schedule);
+export const saveSchedule = (schedule: Schedule, userId?: string) =>
+  writeJson(localStorage, scheduleKey(userId), schedule);
 
-export const deleteSchedule = () => removeKey(localStorage, SCHEDULE_KEY);
+export const deleteSchedule = (userId?: string) => removeKey(localStorage, scheduleKey(userId));
 
 export const byStartTime = (a: BusyTime, b: BusyTime) =>
   a.day.localeCompare(b.day) || a.from - b.from;

@@ -51,6 +51,22 @@
   color: var(--soft);
 }
 
+.backend-state {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 20px;
+  min-height: 100svh;
+  padding: 32px;
+  text-align: center;
+}
+
+.sync-notice {
+  padding: 12px 20px;
+  background: var(--mid);
+  text-align: center;
+}
+
 @media (max-width: 740px) {
   .signin {
     grid-template-columns: minmax(0, 1fr);
