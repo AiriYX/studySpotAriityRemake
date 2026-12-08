@@ -1,7 +1,8 @@
 import { MapPin, Search } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import type { Place } from '../../lib/places';
+import type { Place, PlaceMatch } from '../../lib/places';
 import type { LatLng } from '../../lib/types';
+import { usePlanner } from '../../state/PlannerContext';
 import { MIN_SEARCH_LENGTH, usePlaceSearch } from './usePlaceSearch';
 
 type Props = {
@@ -12,16 +13,19 @@ type Props = {
 
 /** Type a place, pick a match, or put an unlisted one on the map by hand. */
 export function PlaceSearch({ me, onPick, onPlaceByHand }: Props) {
+  const { say } = usePlanner();
   const [text, setText] = useState('');
   const [pending, setPending] = useState(false);
   const query = text.trim();
   const { places, failed } = usePlaceSearch(query, me);
 
-  async function pick(place: Place) {
+  async function pick(match: PlaceMatch) {
     if (pending) return;
     setPending(true);
     try {
-      if (await onPick(place)) setText('');
+      if (await onPick(await match.load())) setText('');
+    } catch {
+      say('Couldn’t add that place. Try again.');
     } finally {
       setPending(false);
     }
@@ -65,7 +69,7 @@ export function PlaceSearch({ me, onPick, onPlaceByHand }: Props) {
             <li key={place.key}>
               <button type="button" disabled={pending} onClick={() => pick(place)}>
                 <b>{place.name}</b>
-                <span>{place.address || place.kind}</span>
+                <span>{place.address}</span>
               </button>
             </li>
           ))}
