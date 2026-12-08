@@ -25,6 +25,7 @@ import { readJson, removeKey, writeJson } from '../lib/storage';
 import { backendConfigured, errorText, supabase } from '../lib/supabase';
 import { newId, possessive } from '../lib/text';
 import type { Decided, Person, Plan, Spot, StartTime } from '../lib/types';
+import { useDueItems } from './useDueItems';
 import { useForecast } from './useForecast';
 import { useCloudPlanner, type PlanAction } from './useCloudPlanner';
 import { goTo } from './useRoute';
@@ -75,6 +76,7 @@ function usePlannerState() {
   const [actingId, setActingId] = useState('');
   const [tieBreakerId, setTieBreakerId] = useState('');
   const weather = useForecast();
+  const due = useDueItems();
   const toast = useToast();
   const { say } = toast;
   const isShared = !!cloud.user;
@@ -370,6 +372,7 @@ function usePlannerState() {
 
   return {
     plan,
+    due,
     user,
     isShared,
     backendConfigured,
