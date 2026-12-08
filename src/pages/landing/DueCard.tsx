@@ -1,0 +1,24 @@
+import { X } from 'lucide-react';
+import { DueFruit } from '../../components/DueFruit';
+import { dateText } from '../../lib/dates';
+import { dueMood, shortTimeLeft, type DueItem } from '../../lib/due';
+
+/** One sticky note on the countdown wall. */
+export function DueCard({ item, onRemove }: { item: DueItem; onRemove: () => void }) {
+  const mood = dueMood(item);
+
+  return (
+    <li className={mood}>
+      <DueFruit mood={mood} />
+      <b className="due-left">{shortTimeLeft(item.day)}</b>
+      <span className="due-name">{item.title}</span>
+      <span className="due-when">
+        <span>{item.kind}</span>
+        <span>{dateText(item.day)}</span>
+      </span>
+      <button className="due-remove" aria-label={`Remove ${item.title}`} onClick={onRemove}>
+        <X size={36} />
+      </button>
+    </li>
+  );
+}
