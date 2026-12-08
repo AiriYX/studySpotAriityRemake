@@ -437,3 +437,23 @@ footer {
     margin-bottom: 8px;
   }
 }
+
+/* Bigger, easier to read text on the home page. The headline keeps its own size. */
+.landing {
+  font-size: clamp(17px, 1.5vw, 21px);
+}
+
+.landing .hero p {
+  font-size: clamp(19px, 1.9vw, 26px);
+}
+
+.landing .how small,
+.landing .soon small,
+.landing .live,
+.landing footer {
+  font-size: 0.9em;
+}
+
+.landing .hero .bubble {
+  font-size: 16px;
+}
