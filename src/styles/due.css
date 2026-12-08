@@ -58,6 +58,12 @@
   pointer-events: none;
 }
 
+/* The winter hat's cream trim would fade into the white button without an edge. */
+.clementine .hat-trim {
+  stroke: #5a9fcb;
+  stroke-width: 3;
+}
+
 .clementine-count {
   position: absolute;
   top: -8px;
@@ -71,6 +77,11 @@
   background: var(--green);
   color: var(--ivory);
   font-weight: 700;
+}
+
+.clementine-count.urgent {
+  background: var(--orange);
+  color: var(--deep);
 }
 
 .due-popout {

@@ -22,7 +22,6 @@
 }
 
 .eaten-count {
-  font-size: clamp(20px, 2vw, 26px);
   font-weight: 600;
   text-align: center;
 }
@@ -69,7 +68,7 @@
   cursor: pointer;
 }
 
-/* Rain while the Rain sound is on: fills the room, behind the timer and the buddies. */
+/* Rain while the Rain sound is on. */
 .focus .shower {
   inset: 0;
   mask-image: none;
@@ -77,11 +76,87 @@
   animation: rain-in 1.2s ease;
 }
 
-/* A second layer, offset and slower, so the drops don't line up in a grid. */
+/* Second rain layer */
 .focus .shower + .shower .drops {
   background-position: 53px 31px;
   animation-duration: 1.7s;
   opacity: 0.55;
+}
+
+/* Wind while the Hush sound is on. */
+.focus .wind {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: rain-in 1.2s ease;
+}
+
+.wind svg {
+  position: absolute;
+  left: 0;
+  opacity: 0;
+  animation: gust var(--seconds) linear var(--delay) infinite;
+}
+
+.wind .gust {
+  fill: none;
+  stroke: var(--ivory);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.focus:not(.night) .wind .gust {
+  stroke: #fff;
+  filter: drop-shadow(0 1px 1.5px rgb(40 90 130 / 45%));
+}
+
+.wind .gust path {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wind-sway 2.6s ease-in-out infinite alternate;
+}
+
+.wind .leaf path {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wind-spin 3.2s linear infinite;
+}
+
+@keyframes gust {
+  0% {
+    transform: translate(-300px, 0);
+    opacity: 0;
+  }
+  12%,
+  88% {
+    opacity: var(--o);
+  }
+  100% {
+    transform: translate(calc(100vw + 60px), var(--drift));
+    opacity: 0;
+  }
+}
+
+@keyframes wind-sway {
+  from {
+    transform: translateY(-5px) scaleY(0.9);
+  }
+  to {
+    transform: translateY(5px) scaleY(1.08);
+  }
+}
+
+@keyframes wind-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .focus .wind {
+    display: none;
+  }
 }
 
 @keyframes rain-in {
