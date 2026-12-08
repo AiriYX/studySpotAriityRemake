@@ -1,6 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
-import type { BestTime } from '../../lib/bestTimes';
+import { byStart, type BestTime } from '../../lib/bestTimes';
 import { SESSION_LENGTHS } from '../../lib/config';
 import type { Session, StartTime } from '../../lib/types';
 import { usePlanner } from '../../state/PlannerContext';
@@ -11,12 +11,13 @@ const MANY = 8;
 
 type Props = { session: Session | null; bestTimes: BestTime[] };
 
-/** The top times as cards. The chosen time always has a card, even if it isn't a top one. */
+/** The top times as cards, earliest first. The chosen time always has a card, even if it isn't a top one. */
 export function BestTimes({ session, bestTimes }: Props) {
-  const { choice, choose } = usePlanner();
+  const { plan, choice, choose } = usePlanner();
   const [showMore, setShowMore] = useState(false);
 
-  if (!session) {
+  const hasHours = Object.values(plan.free).some(slots => slots.length > 0);
+  if (!session && !hasHours) {
     return (
       <section className="best" aria-label="Best times">
         <h2>Best times</h2>
@@ -27,9 +28,11 @@ export function BestTimes({ session, bestTimes }: Props) {
     );
   }
 
-  const isChosen = (time: StartTime) => time.day === session.day && time.hour === session.hour;
-  const topTimes: StartTime[] = bestTimes.slice(0, showMore ? MANY : FEW);
-  const options = topTimes.some(isChosen) ? topTimes : [session, ...topTimes.slice(0, -1)];
+  const isChosen = (time: StartTime) => time.day === session?.day && time.hour === session.hour;
+  const limit = showMore ? MANY : FEW;
+  const topTimes: StartTime[] = bestTimes.slice(0, limit);
+  const isMissing = session && !topTimes.some(isChosen);
+  const options = isMissing ? [session, ...topTimes.slice(0, limit - 1)] : topTimes;
 
   return (
     <section className="best" aria-label="Best times">
@@ -49,7 +52,7 @@ export function BestTimes({ session, bestTimes }: Props) {
         )}
       </div>
       <div className="options">
-        {options.map(({ day, hour }) => (
+        {[...options].sort(byStart).map(({ day, hour }) => (
           <TimeOption
             key={day + hour}
             session={{ day, hour, len: choice.len }}
@@ -58,9 +61,15 @@ export function BestTimes({ session, bestTimes }: Props) {
           />
         ))}
       </div>
-      <a className="btn" href="#/where">
-        Choose a place <ArrowRight size={19} />
-      </a>
+      {session ? (
+        <a className="btn" href="#/where">
+          Choose a place <ArrowRight size={19} />
+        </a>
+      ) : (
+        <p>
+          Nobody is free these 7 days for {choice.len} hr. Try a shorter session or mark more hours.
+        </p>
+      )}
     </section>
   );
 }
