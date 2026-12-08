@@ -21,7 +21,7 @@ const DONE_LINES = ['You did it!', 'Stretch time', 'Snacks?'];
 
 /** A study timer. The clementine loses a segment for every tenth of the session. */
 export function FocusPage({ skyHour }: { skyHour: number }) {
-  const { plan } = usePlanner();
+  const { plan, user } = usePlanner();
   const { decided } = plan;
   const [together, setTogether] = useState(false);
   const [sound, setSound] = useState<Sound>('Off');
@@ -47,7 +47,7 @@ export function FocusPage({ skyHour }: { skyHour: number }) {
       <nav>
         <Brand />
         <span className="eaten-count">{finishedText(finishedToday)}</span>
-        <a className="btn pale" href="#/">
+        <a className="btn pale" href={user ? '#/home' : '#/'}>
           Leave
         </a>
       </nav>
