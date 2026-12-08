@@ -80,7 +80,7 @@ function usePlannerState() {
   const [actingId, setActingId] = useState('');
   const [tieBreakerId, setTieBreakerId] = useState('');
   const weather = useForecast();
-  const due = useDueItems();
+  const due = useDueItems(cloud.user?.id, demoUser?.id, cloud.authReady);
   const toast = useToast();
   const { say } = toast;
   const isShared = !!cloud.user;
@@ -197,6 +197,7 @@ function usePlannerState() {
         return;
       }
     }
+    due.clearGuest();
     removeKey(localStorage, USER_KEY);
     setUser(null);
     goTo('');
