@@ -1,4 +1,6 @@
-export type Person = { id: string; name: string };
+export type Person = { id: string; name: string; avatar?: number; bio?: string };
+
+export type StudyPartner = Person & { sessions: number };
 
 export type LatLng = { lat: number; lng: number };
 

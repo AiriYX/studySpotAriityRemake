@@ -24,6 +24,32 @@ Only group members can read a group's data. Database functions derive the acting
 
 Imported schedule files and class details stay on the device, stored separately per signed-in account; only the derived free hours are shared. Guest mode remains browser-only, and its older snapshot invitations still work separately. Guest plans are not automatically uploaded when signing in. Leave both Supabase variables blank to run only the guest demo.
 
+## Profile
+
+Click your name/avatar in the planner header for **My profile** and **Log out**.
+Dynamic profile routes use `#/profile/:userId`. Your own route lets you change
+your display name, add a bio (up to 300 characters), and choose one of four orange characters; other members of
+your current group have read-only profiles. Open **Group** and select a member's
+orange to view their profile. Unknown IDs show an unavailable message. The older
+`#/profile` route still opens your own profile. Guest changes stay in this browser;
+signed-in changes are saved to the account and all its groups. Signed-in users can
+change their password by entering their current password and confirming a new one
+(at least eight characters).
+
+Your profile also ranks your most frequent study buddies by past confirmed
+sessions, across all your groups. Sessions count after their scheduled end in New
+York time; this is planned participation, not verified attendance. Reopening or
+replacing an unfinished session cancels it from the ranking; past sessions remain.
+Guest history stays in this browser and is not uploaded when signing in.
+
+For existing Supabase projects, run
+`supabase\migrations\202612080002_profiles.sql` once in the SQL Editor before
+saving signed-in profiles, then run
+`supabase\migrations\202612080003_profile_details.sql` for bios and study history.
+New projects should run all three migration files in order. History starts with
+the currently confirmed session and future confirmations; older overwritten
+sessions cannot be recovered.
+
 ## Where things are
 
 | Folder                | What's in it                                                                         |

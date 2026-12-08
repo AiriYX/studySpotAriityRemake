@@ -7,6 +7,7 @@ import { LandingPage } from './pages/landing/LandingPage';
 import { SignInPage } from './pages/sign-in/SignInPage';
 import { WhenPage } from './pages/when/WhenPage';
 import { WherePage } from './pages/where/WherePage';
+import { ProfilePage } from './pages/profile/ProfilePage';
 import { usePlanner } from './state/PlannerContext';
 import { useLiveSky } from './state/useLiveSky';
 import { useRoute, type Route } from './state/useRoute';
@@ -21,10 +22,10 @@ export function App() {
   );
 }
 
-const PAGES_THAT_NEED_A_NAME: Route[] = ['when', 'where', 'decide'];
+const PAGES_THAT_NEED_A_NAME: Route[] = ['when', 'where', 'decide', 'profile'];
 
 function CurrentPage() {
-  const route = useRoute();
+  const { page: route, userId: profileUserId } = useRoute();
   const { user, backendLoading, backendError, retryBackend, signOut } = usePlanner();
   const sky = useLiveSky();
 
@@ -51,6 +52,10 @@ function CurrentPage() {
   if (!user && PAGES_THAT_NEED_A_NAME.includes(route)) return <SignInPage />;
 
   switch (route) {
+    case 'profile':
+      return (
+        <ProfilePage key={`${user!.id}:${profileUserId ?? user!.id}`} userId={profileUserId} />
+      );
     case 'when':
       return (
         <PlannerLayout step="when">
