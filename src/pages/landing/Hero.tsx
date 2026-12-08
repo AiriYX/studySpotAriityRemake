@@ -29,10 +29,12 @@ type Props = {
   nextUp?: UpcomingItem;
   onShowComingUp: () => void;
   onShowHowItWorks: () => void;
+  onShowDueDates: () => void;
 };
 
 /** The first screen: the headline under a sky that follows the real one. */
-export function Hero({ sky, startLink, nextUp, onShowComingUp, onShowHowItWorks }: Props) {
+export function Hero(props: Props) {
+  const { sky, startLink, nextUp, onShowComingUp, onShowHowItWorks, onShowDueDates } = props;
   const { user } = usePlanner();
   const colors = skyAt(sky.hour);
   const { isNight, dark } = colors;
@@ -48,6 +50,9 @@ export function Hero({ sky, startLink, nextUp, onShowComingUp, onShowHowItWorks 
       <nav>
         <Brand />
         <div>
+          <button className="navlink" onClick={onShowDueDates}>
+            Due dates
+          </button>
           <a className="navlink" href="#/focus">
             Focus room
           </a>

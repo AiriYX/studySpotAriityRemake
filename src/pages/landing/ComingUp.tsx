@@ -7,7 +7,7 @@ import type { UpcomingItem } from './useUpcoming';
 
 type Props = { ref: Ref<HTMLElement>; items: UpcomingItem[]; isExample: boolean };
 
-/** The next few things on the calendar, and where to drop a class schedule. */
+/** The next few things on the calendar, with a button to add a class schedule. */
 export function ComingUp({ ref, items, isExample }: Props) {
   const { schedule, forgetSchedule } = usePlanner();
   return (
@@ -15,6 +15,14 @@ export function ComingUp({ ref, items, isExample }: Props) {
       <div className="soon-head">
         <h2>Coming up</h2>
         {isExample && <small>Example week</small>}
+        <ImportSchedule look="button">
+          {schedule ? 'Replace schedule' : 'Add class schedule'}
+        </ImportSchedule>
+        {schedule && (
+          <button className="text" onClick={forgetSchedule}>
+            Remove my schedule
+          </button>
+        )}
       </div>
 
       {items.length ? (
@@ -26,18 +34,6 @@ export function ComingUp({ ref, items, isExample }: Props) {
       ) : (
         <p>Nothing on the calendar. A good time to plan something.</p>
       )}
-
-      <div className="give">
-        <ImportSchedule look="dropzone">
-          <b>{schedule ? 'Replace my schedule' : 'Add your class schedule'}</b>
-          <span>Drop an .ics or PDF here, or tap to choose. We’ll work out when you’re free.</span>
-        </ImportSchedule>
-        {schedule && (
-          <button className="text" onClick={forgetSchedule}>
-            Remove my schedule
-          </button>
-        )}
-      </div>
     </section>
   );
 }

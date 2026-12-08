@@ -1,3 +1,4 @@
+import { DueBanner } from './components/DueBanner';
 import { PlannerLayout } from './components/PlannerLayout';
 import { Toast } from './components/Toast';
 import { DecidePage } from './pages/decide/DecidePage';
@@ -13,6 +14,7 @@ import { useRoute, type Route } from './state/useRoute';
 export function App() {
   return (
     <>
+      <DueBanner />
       <CurrentPage />
       <Toast />
     </>
