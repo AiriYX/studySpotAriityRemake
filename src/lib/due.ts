@@ -1,9 +1,8 @@
-// Exams, quizzes and assignments the student is counting down to. Saved in this browser.
+// Exams, quizzes and assignments the student is counting down to.
 
 import { dayKeyFromToday, daysUntil } from './dates';
-import { readJson, writeJson } from './storage';
+import { readJson, removeKey, writeJson } from './storage';
 
-const DUE_KEY = 'studyspot-due';
 /** Anything this close gets a highlighted card and a reminder banner. */
 const SOON_DAYS = 3;
 
@@ -12,22 +11,26 @@ export type DueKind = (typeof DUE_KINDS)[number];
 
 export type DueItem = { id: string; title: string; kind: DueKind; day: string };
 
-const isDueItem = (item: any): item is DueItem =>
+export const isDueItem = (item: any): item is DueItem =>
   typeof item?.id === 'string' &&
+  item.id.length > 0 &&
+  item.id.length <= 60 &&
   typeof item.title === 'string' &&
+  item.title.trim().length > 0 &&
+  item.title.length <= 60 &&
   DUE_KINDS.includes(item.kind) &&
-  /^\d{4}-\d{2}-\d{2}$/.test(item.day);
+  typeof item.day === 'string' &&
+  /^\d{4}-\d{2}-\d{2}$/.test(item.day) &&
+  Number.isFinite(Date.parse(`${item.day}T12:00:00Z`)) &&
+  new Date(`${item.day}T12:00:00Z`).toISOString().slice(0, 10) === item.day;
 
-/** Homework used to be its own type. Cards saved that way become assignments. */
-const renameOldKind = (item: any) =>
-  item?.kind === 'Homework' ? { ...item, kind: 'Assignment' } : item;
-
-export function loadDue(): DueItem[] {
-  const saved = readJson<unknown>(localStorage, DUE_KEY);
-  return Array.isArray(saved) ? saved.map(renameOldKind).filter(isDueItem) : [];
+export function loadDue(key: string): DueItem[] {
+  const saved = readJson<unknown>(localStorage, key);
+  return Array.isArray(saved) ? saved.filter(isDueItem) : [];
 }
 
-export const saveDue = (items: DueItem[]) => writeJson(localStorage, DUE_KEY, items);
+export const saveDue = (items: DueItem[], key: string) => writeJson(localStorage, key, items);
+export const clearDue = (key: string) => removeKey(localStorage, key);
 
 /** Everything due today or later, soonest first. */
 export const upcomingDue = (items: DueItem[]) =>
