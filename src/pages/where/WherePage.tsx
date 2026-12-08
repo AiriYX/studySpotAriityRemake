@@ -11,7 +11,7 @@ import { WeatherWarning } from './WeatherWarning';
 /** Step 2: suggest places and vote. */
 export function WherePage() {
   const { suggestPlace } = usePlanner();
-  const { session, sessionText, spot } = useSession();
+  const { session, hasTime, sessionText, spot } = useSession();
   /** The name of a spot being placed on the map by hand, or null when there isn't one. */
   const [newSpotName, setNewSpotName] = useState<string | null>(null);
 
@@ -20,7 +20,7 @@ export function WherePage() {
       <div className="title">
         <h1>Where should you meet?</h1>
         <a className="btn pale" href="#/when">
-          <ArrowLeft size={18} /> {sessionText}
+          <ArrowLeft size={18} /> {hasTime ? sessionText : 'Pick a time'}
         </a>
       </div>
       <div className="two">

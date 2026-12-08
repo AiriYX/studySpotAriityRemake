@@ -1,5 +1,5 @@
-import { CAMPUS } from './config';
-import { slotKey } from './dates';
+import { CAMPUS, HOURS } from './config';
+import { isPast, slotKey } from './dates';
 import type { SunTimes } from './sky';
 import type { Session } from './types';
 
@@ -7,10 +7,19 @@ import type { Session } from './types';
 export type HourWeather = { temp: number; rainChance: number; code: number };
 /** Slot key -> weather for that hour. */
 export type Forecast = Record<string, HourWeather>;
-export type SessionWeather = { temp: number; wet: boolean; snow: boolean };
+export type WeatherKind = 'clear' | 'cloudy' | 'rain' | 'snow';
+export type SessionWeather = { temp: number; wet: boolean; snow: boolean; kind: WeatherKind };
+
+export const WEATHER_NAMES: Record<WeatherKind, string> = {
+  clear: 'Clear',
+  cloudy: 'Cloudy',
+  rain: 'Rain',
+  snow: 'Snow',
+};
 
 const WET_CHANCE = 45;
 const FIRST_WET_CODE = 51; // drizzle; everything below is sun, cloud or fog
+const FIRST_CLOUDY_CODE = 2; // 0 and 1 are clear
 const FREEZING = 31;
 
 /** Forecast from Open-Meteo, which needs no key. */
@@ -57,6 +66,8 @@ function toSunTimes(daily: any): SunTimes | null {
 
 const isSnowCode = (code: number) => (code >= 71 && code <= 77) || code === 85 || code === 86;
 
+export const isWetHour = (hour: HourWeather | undefined) => !!hour && hour.rainChance >= WET_CHANCE;
+
 /** What is falling right now, if anything. */
 export function fallingNow(hour: HourWeather | undefined): 'rain' | 'snow' | null {
   if (!hour || hour.code < FIRST_WET_CODE) return null;
@@ -71,11 +82,26 @@ export function sessionWeather(
   const hours = Array.from({ length: len }, (_, i) => forecast?.[slotKey(day, hour + i)]).filter(
     weather => weather !== undefined,
   );
-  if (!hours.length) return null;
+  return hours.length ? summarize(hours) : null;
+}
+
+function summarize(hours: HourWeather[]): SessionWeather {
   const temp = hours[0].temp;
-  const wet = hours.some(weather => weather.rainChance >= WET_CHANCE);
+  const wet = hours.some(isWetHour);
   const snow = hours.some(weather => isSnowCode(weather.code)) || (wet && temp <= FREEZING);
-  return { temp, wet, snow };
+  const cloudyHours = hours.filter(weather => weather.code >= FIRST_CLOUDY_CODE);
+  const dryKind = cloudyHours.length * 2 > hours.length ? 'cloudy' : 'clear';
+  return { temp, wet, snow, kind: wet ? (snow ? 'snow' : 'rain') : dryKind };
+}
+
+/** The rest of the day during calendar hours, or the whole day once it's over. */
+export function dayWeather(forecast: Forecast | null, day: string) {
+  const hoursAhead = HOURS.filter(hour => !isPast(day, hour));
+  const hours = (hoursAhead.length ? hoursAhead : HOURS)
+    .map(hour => forecast?.[slotKey(day, hour)])
+    .filter(weather => weather !== undefined);
+  if (!hours.length) return null;
+  return { kind: summarize(hours).kind, high: Math.max(...hours.map(weather => weather.temp)) };
 }
 
 export const rainOrSnow = (weather: SessionWeather) => (weather.snow ? 'Snow' : 'Rain');

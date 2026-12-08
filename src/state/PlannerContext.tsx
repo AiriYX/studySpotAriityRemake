@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { everyoneIsFree } from '../lib/bestTimes';
 import { hourText, parseSlot, weekdayText } from '../lib/dates';
+import { newPlan } from '../lib/newPlan';
 import { isSamePlace, type Place } from '../lib/places';
 import * as changes from '../lib/planChanges';
 import {
@@ -22,7 +23,7 @@ import {
 import type { Schedule } from '../lib/schedule/types';
 import { readJson, removeKey, writeJson } from '../lib/storage';
 import { backendConfigured, errorText, supabase } from '../lib/supabase';
-import { newId } from '../lib/text';
+import { newId, possessive } from '../lib/text';
 import type { Decided, Person, Plan, Spot, StartTime } from '../lib/types';
 import { useForecast } from './useForecast';
 import { useCloudPlanner, type PlanAction } from './useCloudPlanner';
@@ -123,7 +124,7 @@ function usePlannerState() {
 
   function updatePlan(change: (plan: Plan) => Plan) {
     setPlan(current => {
-      const next = { ...change(current), sample: false };
+      const next = change(current);
       savePlan(next);
       return next;
     });
@@ -144,7 +145,7 @@ function usePlannerState() {
 
   // Signing in
 
-  /** A blank name keeps the example name. */
+  /** A blank name keeps the name already in the plan, which is "You" at first. */
   function signIn(name: string) {
     if (isShared) {
       goTo('when');
@@ -240,7 +241,7 @@ function usePlannerState() {
       if (!(await changeShared('add-spot', spot))) return false;
     } else updatePlan(plan => changes.addSpot(plan, spot, actor.id));
     choose({ spot: spot.id });
-    say(`${spot.name} added with ${actor.name}’s vote.`);
+    say(`${spot.name} added with ${possessive(actor.name).replace('Your', 'your')} vote.`);
     return true;
   }
 
@@ -309,7 +310,7 @@ function usePlannerState() {
       }
       return;
     }
-    updatePlan(() => changes.startOver(you));
+    updatePlan(() => newPlan(you));
     choose({ time: null });
   }
 
@@ -394,6 +395,8 @@ function usePlannerState() {
     tieBreakerId,
     breakTieWith: setTieBreakerId,
     forecast: weather.forecast,
+    forecastFailed: weather.failed,
+    reloadForecast: weather.reload,
     sunTimes: weather.sunTimes,
     toastMessage: toast.message,
     say,

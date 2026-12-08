@@ -5,13 +5,14 @@ import { Cloud } from '../../components/scenery/Cloud';
 import { Confetti } from '../../components/scenery/Confetti';
 import { FallingWeather } from '../../components/scenery/FallingWeather';
 import { Stars } from '../../components/scenery/Stars';
+import { WeatherIcon } from '../../components/WeatherIcon';
 import { downloadCalendarFile } from '../../lib/calendarFile';
 import { dateText, daysUntil, hoursText } from '../../lib/dates';
 import { googleMapsUrl } from '../../lib/places';
 import { skyAt } from '../../lib/sky';
 import { listNames } from '../../lib/text';
 import type { Decided, Person } from '../../lib/types';
-import { rainOrSnow, sessionWeather, type SessionWeather } from '../../lib/weather';
+import { rainOrSnow, sessionWeather, WEATHER_NAMES, type SessionWeather } from '../../lib/weather';
 import { usePlanner } from '../../state/PlannerContext';
 import { InvitePicture } from './InvitePicture';
 
@@ -23,7 +24,7 @@ export function FinalPlan({ decided, skyHour }: { decided: Decided; skyHour: num
   const [isInviteOpen, setIsInviteOpen] = useState(false);
 
   const { spot } = decided;
-  const { dark } = skyAt(skyHour);
+  const { dark, isNight } = skyAt(skyHour);
   const weather = sessionWeather(forecast, decided);
   const coming = plan.people.filter(person => decided.who.includes(person.id));
   const absent = plan.people.filter(person => !coming.includes(person));
@@ -54,11 +55,11 @@ export function FinalPlan({ decided, skyHour }: { decided: Decided; skyHour: num
         <p className="spotname">
           {date}, {time}
         </p>
-        <Countdown day={decided.day} />
-        <p>
-          {attendanceText(coming, absent)}
-          {weather && weatherText(weather)}
-        </p>
+        <div className="badges">
+          <Countdown day={decided.day} />
+          {weather && <WeatherBadge weather={weather} isNight={isNight} />}
+        </div>
+        <p>{attendanceText(coming, absent)}</p>
         <div className="row">
           <button className="btn" onClick={() => downloadCalendarFile(plan.group, decided)}>
             Add to calendar
@@ -112,12 +113,15 @@ function Countdown({ day }: { day: string }) {
 }
 
 function attendanceText(coming: Person[], absent: Person[]) {
-  if (!absent.length) return 'Everyone can make it.';
+  if (!absent.length) return coming.length === 1 ? 'You’re all set.' : 'Everyone can make it.';
   if (!coming.length) return 'Nobody has marked this time as free yet.';
   return `${listNames(coming)} can make it. ${listNames(absent)} can’t.`;
 }
 
-const weatherText = (weather: SessionWeather) =>
-  weather.wet
-    ? ` ${rainOrSnow(weather)} is likely, so dress for it.`
-    : ` ${weather.temp}° and dry.`;
+/** The forecast for the session itself. Hidden when the day is too far off to predict. */
+const WeatherBadge = ({ weather, isNight }: { weather: SessionWeather; isNight: boolean }) => (
+  <p className="away forecast">
+    <WeatherIcon kind={weather.kind} size={18} isNight={isNight} />
+    {weather.temp}° {weather.wet ? `${rainOrSnow(weather)} likely` : WEATHER_NAMES[weather.kind]}
+  </p>
+);

@@ -16,7 +16,7 @@ The React app runs on localhost; Supabase hosts authentication, PostgreSQL, the 
 3. Copy `.env.example` to `.env.local`. Set `VITE_SUPABASE_URL` to your project URL and `VITE_SUPABASE_PUBLISHABLE_KEY` to its **publishable** key (the legacy **anon** key also works). Find them in the project's Connect dialog or API settings. Never put a secret/service-role key, database password, or connection string in a `VITE_` variable: these variables are public browser code.
 4. Under Authentication > URL Configuration, set the Site URL to `http://localhost:5173` and add `http://localhost:5173/**` to the redirect allowlist. If Vite uses another port or you deploy the frontend later, add that URL too.
 5. Keep the Email provider enabled. Configure the project's minimum password length as at least eight characters. With email confirmation enabled, users must follow the confirmation email before signing in. For public use, configure custom SMTP and appropriate Auth rate limits.
-6. Restart `npm run dev`, open `#/signin`, and create an account. A fresh account gets an empty group with the five starter places, not the demo's sample people or votes.
+6. Restart `npm run dev`, open `#/signin`, and create an account. A fresh account gets an empty group with the five starter places, with no hours or votes. Guests start empty too.
 
 Open **Group** to rename your group, copy its invitation, or create/switch groups. Test sharing with a second account in another browser profile: open the invitation, sign in, and join. Availability, suggestions, votes, and confirmed sessions should update in both browsers. Realtime uses the `study_groups` table; the app also refreshes on focus, reconnection, and every 15 seconds to recover missed events.
 
@@ -41,7 +41,7 @@ Run `npm run format` to tidy the code and `npm run build` to check it.
 ## What is real
 
 - **Map:** live street map. Uses OpenFreeMap by default. Copy `.env.example` to `.env.local` and add a Google Maps JavaScript API key to use Google Maps instead.
-- **Weather:** hourly forecast from Open-Meteo (no key), with rain and snow warnings for the chosen time.
+- **Weather:** hourly City College forecast from Open-Meteo (no key), refreshed every 30 minutes. The calendar shows each day's weather and marks rainy or snowy hours, with a key below it. The Where page warns you if your chosen time is wet.
 - **Living sky:** the index page follows New York's clock, sunrise, sunset and weather (`src/lib/sky.ts`); drag the sun to change the hour. The final page shows the sky at your session's hour.
 - **Focus room:** study timer with sounds generated in the browser (`src/pages/focus`, `src/lib/sound.ts`). Each person runs their own timer.
 - **Invite picture:** a PNG drawn in the browser (`src/pages/decide/drawInvite.tsx`).

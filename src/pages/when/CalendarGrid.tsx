@@ -1,16 +1,17 @@
 import { Check } from 'lucide-react';
 import { Fragment } from 'react';
 import { FIRST_HOUR, HOURS } from '../../lib/config';
-import { hourText, isPast, parseDay, shortWeekdayText, slotKey } from '../../lib/dates';
+import { hourText, isPast, slotKey } from '../../lib/dates';
 import type { Session } from '../../lib/types';
 import { usePlanner } from '../../state/PlannerContext';
 import { DayBlocks } from './DayBlocks';
+import { DayHeading } from './DayHeading';
 import { gridColumn, gridRow } from './gridPosition';
 import { HourButton } from './HourButton';
 import { useDragSelect, type Cell } from './useDragSelect';
 
 /** Seven days across and the open hours down. */
-export function CalendarGrid({ days, session }: { days: string[]; session: Session }) {
+export function CalendarGrid({ days, session }: { days: string[]; session: Session | null }) {
   const { plan, actor, markSlots } = usePlanner();
   const savedSlots = new Set(plan.free[actor.id]);
 
@@ -36,14 +37,7 @@ export function CalendarGrid({ days, session }: { days: string[]; session: Sessi
   return (
     <div className="grid" {...dragHandlers}>
       {days.map((day, column) => (
-        <div
-          key={day}
-          className={`day ${day === session.day ? 'on' : ''}`}
-          style={{ gridColumn: gridColumn(column), gridRow: 1 }}
-        >
-          <span>{shortWeekdayText(day)}</span>
-          <b>{parseDay(day).getDate()}</b>
-        </div>
+        <DayHeading key={day} day={day} column={column} isChosen={day === session?.day} />
       ))}
       {HOURS.map((hour, row) => (
         <div key={hour} className="hour" style={{ gridColumn: 1, gridRow: gridRow(row) }}>
@@ -72,7 +66,7 @@ export function CalendarGrid({ days, session }: { days: string[]; session: Sessi
           ))}
         </Fragment>
       ))}
-      <SessionBlock days={days} session={session} />
+      {session && <SessionBlock days={days} session={session} />}
     </div>
   );
 }

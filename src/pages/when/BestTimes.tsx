@@ -9,10 +9,23 @@ import { TimeOption } from './TimeOption';
 const FEW = 4;
 const MANY = 8;
 
+type Props = { session: Session | null; bestTimes: BestTime[] };
+
 /** The top times as cards. The chosen time always has a card, even if it isn't a top one. */
-export function BestTimes({ session, bestTimes }: { session: Session; bestTimes: BestTime[] }) {
+export function BestTimes({ session, bestTimes }: Props) {
   const { choice, choose } = usePlanner();
   const [showMore, setShowMore] = useState(false);
+
+  if (!session) {
+    return (
+      <section className="best" aria-label="Best times">
+        <h2>Best times</h2>
+        <p>
+          Mark some free hours above, or import your schedule, and your best times show up here.
+        </p>
+      </section>
+    );
+  }
 
   const isChosen = (time: StartTime) => time.day === session.day && time.hour === session.hour;
   const topTimes: StartTime[] = bestTimes.slice(0, showMore ? MANY : FEW);

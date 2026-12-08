@@ -1,9 +1,9 @@
-import { CloudRain, Snowflake, Sun } from 'lucide-react';
 import { BuddyRow } from '../../components/buddies/BuddyRow';
+import { WeatherIcon } from '../../components/WeatherIcon';
 import { whoIsFree } from '../../lib/bestTimes';
 import { hoursText, weekdayText } from '../../lib/dates';
 import type { Session } from '../../lib/types';
-import { sessionWeather, type SessionWeather } from '../../lib/weather';
+import { sessionWeather } from '../../lib/weather';
 import { usePlanner } from '../../state/PlannerContext';
 
 type Props = { session: Session; isChosen: boolean; onChoose: () => void };
@@ -20,21 +20,21 @@ export function TimeOption({ session, isChosen, onChoose }: Props) {
         {weekdayText(session.day)}
         {weather && (
           <em>
-            <WeatherIcon weather={weather} />
+            <WeatherIcon kind={weather.kind} />
             {weather.temp}°
           </em>
         )}
       </span>
       <b>{hoursText(session)}</b>
       <span>
-        {free.length === groupSize ? 'Everyone’s free' : `${free.length} of ${groupSize} free`}
+        {freeText(free.length, groupSize)}
         <BuddyRow people={free} />
       </span>
     </button>
   );
 }
 
-function WeatherIcon({ weather }: { weather: SessionWeather }) {
-  if (!weather.wet) return <Sun size={17} />;
-  return weather.snow ? <Snowflake size={17} /> : <CloudRain size={17} />;
+function freeText(freeCount: number, groupSize: number) {
+  if (freeCount < groupSize) return `${freeCount} of ${groupSize} free`;
+  return groupSize === 1 ? 'You’re free' : 'Everyone’s free';
 }
