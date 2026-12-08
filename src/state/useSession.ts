@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
-import { findBestTimes, whoIsFree } from '../lib/bestTimes';
+import { findBestTimes, suggestTime, whoIsFree } from '../lib/bestTimes';
 import { LAST_HOUR } from '../lib/config';
-import { dayKeyFromToday, hoursText, weekdayText } from '../lib/dates';
-import type { Session, Spot } from '../lib/types';
+import { dayKeyFromToday, hoursText, isPast, weekdayText } from '../lib/dates';
+import type { Session, Spot, StartTime } from '../lib/types';
 import { rankSpots } from '../lib/votes';
 import { sessionWeather } from '../lib/weather';
 import { usePlanner } from './PlannerContext';
@@ -15,21 +15,35 @@ export function useSession() {
   const days = Array.from({ length: 7 }, (_, i) => dayKeyFromToday(week * 7 + i));
   const favoriteSpot: Spot | undefined = rankSpots(plan)[0];
   const bestTimes = useMemo(
-    () => findBestTimes(plan, days, len, forecast, favoriteSpot),
+    () => findBestTimes(plan, days, len, forecast),
     [plan, week, len, forecast],
   );
 
-  const chosenTime = choice.time && days.includes(choice.time.day) ? choice.time : null;
-  const pickedTime = chosenTime ?? bestTimes[0];
+  const toSession = ({ day, hour }: StartTime): Session => ({
+    day,
+    hour: Math.min(hour, LAST_HOUR - len),
+    len,
+  });
+
+  /** A picked time only counts while somebody is still free for it. */
+  function stillWorks(time: StartTime) {
+    const session = toSession(time);
+    return (
+      days.includes(session.day) &&
+      !isPast(session.day, session.hour) &&
+      whoIsFree(plan, session).length > 0
+    );
+  }
+
+  const pickedTime = choice.time && stillWorks(choice.time) ? choice.time : suggestTime(bestTimes);
   // Seat estimates need some time to go by, even before anyone has marked an hour.
-  const start = pickedTime ?? { day: days[1], hour: 14 };
-  const session: Session = { day: start.day, hour: Math.min(start.hour, LAST_HOUR - len), len };
+  const session = toSession(pickedTime ?? { day: days[1], hour: 14 });
 
   return {
     days,
     bestTimes,
     session,
-    /** False until someone marks a free hour. Until then `session` is only a stand-in. */
+    /** False until someone is free for long enough. Until then `session` is only a stand-in. */
     hasTime: !!pickedTime,
     /** "Thursday, 4 to 6 PM" */
     sessionText: `${weekdayText(session.day)}, ${hoursText(session)}`,
