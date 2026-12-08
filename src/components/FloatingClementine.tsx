@@ -5,11 +5,11 @@ import type { Route } from '../state/useRoute';
 import { Clementine } from './Clementine';
 import { DuePopout } from './DuePopout';
 
-// The home page already has the countdown wall, so it isn't listed.
-const PAGES_WITH_CLEMENTINE: Route[] = ['when', 'where', 'decide', 'focus'];
+// Every page except sign in. '' is the home page.
+const PAGES_WITH_CLEMENTINE: Route[] = ['', 'when', 'where', 'decide', 'focus'];
 const POPOUT_ID = 'due-popout';
 
-/** A button in the corner that pops out the due dates while you're on other pages. */
+/** A button in the corner that pops out the due dates. */
 export function FloatingClementine({ route }: { route: Route }) {
   const { due, user, backendLoading } = usePlanner();
   const [isOpen, setIsOpen] = useState(false);
@@ -32,8 +32,8 @@ export function FloatingClementine({ route }: { route: Route }) {
     return () => removeEventListener('keydown', closeOnEscape);
   }, [isOpen]);
 
-  // Signed out visitors get the sign in screen everywhere here except the focus room.
-  const isSigningIn = !user && route !== 'focus';
+  // Signed out visitors get the sign in screen on the planner pages.
+  const isSigningIn = !user && route !== 'focus' && route !== '';
   if (backendLoading || isSigningIn || !PAGES_WITH_CLEMENTINE.includes(route)) return null;
 
   const soon = due.upcoming.filter(isDueSoon).length;
@@ -50,7 +50,7 @@ export function FloatingClementine({ route }: { route: Route }) {
         <Clementine />
         {soon > 0 && <span className="clementine-count">{soon}</span>}
       </button>
-      {isOpen && <DuePopout id={POPOUT_ID} onClose={close} />}
+      {isOpen && <DuePopout id={POPOUT_ID} isHome={route === ''} onClose={close} />}
     </>
   );
 }
