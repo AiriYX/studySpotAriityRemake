@@ -18,9 +18,9 @@ The React app runs on localhost; Supabase hosts authentication, PostgreSQL, the 
 5. Keep the Email provider enabled. Configure the project's minimum password length as at least eight characters. With email confirmation enabled, users must follow the confirmation email before signing in. For public use, configure custom SMTP and appropriate Auth rate limits.
 6. Restart `npm run dev`, open `#/signin`, and create an account. A fresh account gets an empty group with no hours, places or votes. The database still adds five starter places to each group, and the app hides them until somebody votes for one (`withoutStarterSpots`). Guests start empty too.
 
-Open **Group** to rename your group, copy its invitation, paste a friend's invite link or code, or create/switch groups. Test sharing with a second account in another browser profile: open the invitation, sign in, and join. Availability, suggestions, votes, and confirmed sessions should update in both browsers. Realtime uses the `study_groups` table; the app also refreshes on focus, reconnection, and every 15 seconds to recover missed events.
+Open **Group** to rename your group, copy its invitation, paste a friend's invite link or code, or create, switch or delete groups. Test sharing with a second account in another browser profile: open the invitation, sign in, and join. Availability, suggestions, votes, and confirmed sessions should update in both browsers. Realtime uses the `study_groups` table; the app also refreshes on focus, reconnection, and every 15 seconds to recover missed events.
 
-Only group members can read a group's data. Database functions derive the acting user from Supabase Auth, so members cannot submit someone else's availability or votes. Only the owner can rename the group, remove other members, or disable an old invite link. Any member can suggest/remove places and confirm/reopen a session. Treat invite links as private: anyone with a valid link and an account can join, up to eight people.
+Only group members can read a group's data. Database functions derive the acting user from Supabase Auth, so members cannot submit someone else's availability or votes. Only the owner can rename or delete the group, remove other members, or disable an old invite link. Any member can suggest/remove places and confirm/reopen a session. Treat invite links as private: anyone with a valid link and an account can join, up to eight people.
 
 Imported schedule files and class details stay on the device, stored separately per signed-in account; only the derived free hours are shared. Guest mode remains browser-only, and its older snapshot invitations still work separately. Guest plans are not automatically uploaded when signing in. Leave both Supabase variables blank to run only the guest demo.
 
@@ -59,6 +59,8 @@ saving signed-in profiles, then run
 New projects should run all three migration files in order. History starts with
 the currently confirmed session and future confirmations; older overwritten
 sessions cannot be recovered.
+
+Deleting a signed-in group needs a `delete_study_group(p_group uuid)` database function, which isn't written yet.
 
 ## Exam countdowns
 

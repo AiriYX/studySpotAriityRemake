@@ -58,6 +58,32 @@ dialog::backdrop {
   padding: 0 18px;
 }
 
+#group-people .text + .text {
+  margin-left: 20px;
+}
+
+.delete-group {
+  margin-top: 8px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: #f3ecd6;
+}
+
+.delete-group p {
+  margin: 2px 0 12px;
+  font-size: 14px;
+}
+
+.delete-group > div {
+  display: flex;
+  gap: 10px;
+}
+
+.delete-group .btn {
+  min-height: 42px;
+  padding: 0 20px;
+}
+
 .field-label {
   display: block;
   margin-bottom: 14px;

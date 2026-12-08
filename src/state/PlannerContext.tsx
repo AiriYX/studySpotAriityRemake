@@ -277,18 +277,31 @@ function usePlannerState() {
     else updatePlan(plan => changes.removePerson(plan, person.id));
   }
 
-  async function startOver() {
+  async function createGroup() {
+    try {
+      await cloud.createGroup();
+      say('New group ready. Invite your friends from Group.');
+    } catch (error) {
+      say(errorText(error));
+    }
+  }
+
+  /** Guests only have one group, so theirs is emptied. */
+  async function deleteGroup() {
     if (isShared) {
       try {
-        await cloud.createGroup();
-        say('New group ready. Invite your friends from Group.');
+        await cloud.deleteGroup();
       } catch (error) {
         say(errorText(error));
+        return false;
       }
-      return;
+    } else {
+      updatePlan(() => newPlan(you));
+      setActingId('');
+      choose({ time: null, spot: null });
     }
-    updatePlan(() => newPlan(you));
-    choose({ time: null });
+    say('Group deleted.');
+    return true;
   }
 
   // Invitations
@@ -389,7 +402,8 @@ function usePlannerState() {
     reopenVote,
     saveGroup,
     removePerson,
-    startOver,
+    createGroup,
+    deleteGroup,
     closeInvitation,
     joinInvitation,
   };
