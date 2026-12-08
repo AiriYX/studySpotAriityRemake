@@ -1,49 +1,43 @@
-import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { useState } from 'react';
-import { PersonPicker } from '../../components/PersonPicker';
+import { useRef, useState } from 'react';
 import { usePlanner } from '../../state/PlannerContext';
 import { useSession } from '../../state/useSession';
+import { GeminiPick } from './GeminiPick';
 import { PlaceSearch } from './PlaceSearch';
 import { SpotList } from './SpotList';
 import { SpotMap } from './SpotMap';
+import { useMyLocation } from './useMyLocation';
 import { WeatherWarning } from './WeatherWarning';
+import { WherePanel } from './WherePanel';
 
-/** Step 2: suggest places and vote. */
+/** Step 2: a full-page map, with a panel on top for suggesting places and voting. */
 export function WherePage() {
   const { suggestPlace } = usePlanner();
-  const { session, hasTime, sessionText, spot } = useSession();
+  const { session, spot } = useSession();
+  const { me, findMe } = useMyLocation();
+  const panel = useRef<HTMLElement>(null);
   /** The name of a spot being placed on the map by hand, or null when there isn't one. */
   const [newSpotName, setNewSpotName] = useState<string | null>(null);
 
   return (
-    <main>
-      <div className="title">
-        <h1>Where should you meet?</h1>
-        <a className="btn pale" href="#/when">
-          <ArrowLeft size={18} /> {hasTime ? sessionText : 'Pick a time'}
-        </a>
-      </div>
-      <div className="two">
-        <section className="card mapcard" aria-label="Map">
-          <SpotMap
-            selected={spot}
-            newSpotName={newSpotName}
-            onNewSpotDone={() => setNewSpotName(null)}
-          />
-        </section>
-        <aside>
-          <PlaceSearch onPick={suggestPlace} onPlaceByHand={setNewSpotName} />
-          <WeatherWarning />
-          <SpotList session={session} selected={spot} />
-          <label className="voter">
-            Voting as <PersonPicker />
-          </label>
-          <a className="btn wide" href="#/decide">
-            See the votes <ArrowRight size={19} />
-          </a>
-          <p className="fine">Seat levels are sample estimates.</p>
-        </aside>
-      </div>
+    <main className="where">
+      <SpotMap
+        selected={spot}
+        me={me}
+        onFindMe={findMe}
+        panel={panel}
+        newSpotName={newSpotName}
+        onNewSpotDone={() => setNewSpotName(null)}
+      />
+      <WherePanel ref={panel} isHidden={newSpotName !== null}>
+        <PlaceSearch me={me} onPick={suggestPlace} onPlaceByHand={setNewSpotName} />
+        <WeatherWarning />
+        <SpotList session={session} selected={spot} me={me} />
+        <GeminiPick me={me} />
+        <p className="fine">
+          Walking times start from {me ? 'where you are' : 'City College'}. Seat levels are sample
+          estimates.
+        </p>
+      </WherePanel>
     </main>
   );
 }
