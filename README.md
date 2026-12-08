@@ -16,11 +16,11 @@ The React app runs on localhost; Supabase hosts authentication, PostgreSQL, the 
 3. Copy `.env.example` to `.env.local`. Set `VITE_SUPABASE_URL` to your project URL and `VITE_SUPABASE_PUBLISHABLE_KEY` to its **publishable** key (the legacy **anon** key also works). Find them in the project's Connect dialog or API settings. Never put a secret/service-role key, database password, or connection string in a `VITE_` variable: these variables are public browser code.
 4. Under Authentication > URL Configuration, set the Site URL to `http://localhost:5173` and add `http://localhost:5173/**` to the redirect allowlist. If Vite uses another port or you deploy the frontend later, add that URL too.
 5. Keep the Email provider enabled. Configure the project's minimum password length as at least eight characters. With email confirmation enabled, users must follow the confirmation email before signing in. For public use, configure custom SMTP and appropriate Auth rate limits.
-6. Restart `npm run dev`, open `#/signin`, and create an account. A fresh account gets an empty group with the five starter places, with no hours or votes. Guests start empty too.
+6. Restart `npm run dev`, open `#/signin`, and create an account. A fresh account gets an empty group with no hours, places or votes. The database still adds five starter places to each group, and the app hides them until somebody votes for one (`withoutStarterSpots`). Guests start empty too.
 
-Open **Group** to rename your group, copy its invitation, paste a friend's invite link or code, or create/switch groups. Test sharing with a second account in another browser profile: open the invitation, sign in, and join. Availability, suggestions, votes, and confirmed sessions should update in both browsers. Realtime uses the `study_groups` table; the app also refreshes on focus, reconnection, and every 15 seconds to recover missed events.
+Open **Group** to rename your group, copy its invitation, paste a friend's invite link or code, or create, switch or delete groups. Test sharing with a second account in another browser profile: open the invitation, sign in, and join. Availability, suggestions, votes, and confirmed sessions should update in both browsers. Realtime uses the `study_groups` table; the app also refreshes on focus, reconnection, and every 15 seconds to recover missed events.
 
-Only group members can read a group's data. Database functions derive the acting user from Supabase Auth, so members cannot submit someone else's availability or votes. Only the owner can rename the group, remove other members, or disable an old invite link. Any member can suggest/remove places and confirm/reopen a session. Treat invite links as private: anyone with a valid link and an account can join, up to eight people.
+Only group members can read a group's data. Database functions derive the acting user from Supabase Auth, so members cannot submit someone else's availability or votes. Only the owner can rename or delete the group, remove other members, or disable an old invite link. Any member can suggest/remove places and confirm/reopen a session. Treat invite links as private: anyone with a valid link and an account can join, up to eight people.
 
 Imported schedule files and class details stay on the device, stored separately per signed-in account; only the derived free hours are shared. Guest mode remains browser-only, and its older snapshot invitations still work separately. Guest plans are not automatically uploaded when signing in. Leave both Supabase variables blank to run only the guest demo.
 
@@ -60,6 +60,8 @@ New projects should run all three migration files in order. History starts with
 the currently confirmed session and future confirmations; older overwritten
 sessions cannot be recovered.
 
+Deleting a signed-in group needs a `delete_study_group(p_group uuid)` database function, which isn't written yet.
+
 ## Exam countdowns
 
 Run `supabase\migrations\202612080004_due_items.sql` after the profile migrations.
@@ -89,12 +91,12 @@ Run `npm run format` to tidy the code and `npm run build` to check it.
 ## What is real
 
 - **Map:** live street map. Uses OpenFreeMap by default. Copy `.env.example` to `.env.local` and add a Google Maps JavaScript API key to use Google Maps instead.
-- **Weather:** hourly City College forecast from Open-Meteo (no key), refreshed every 30 minutes. The calendar shows each day's weather and marks rainy or snowy hours, with a key below it. The Where page warns you if your chosen time is wet.
-- **Living sky:** the index page follows New York's clock, sunrise, sunset and weather (`src/lib/sky.ts`); drag the sun to change the hour. The final page shows the sky at your session's hour.
+- **Weather:** hourly forecast from Open-Meteo (no key) for where you are, or City College without your location, refreshed every 30 minutes. The calendar shows each day's weather and marks rainy or snowy hours, with a key below it. The Where page warns you if your chosen time is wet.
+- **Living sky:** the index page follows New York's clock (signed-in pages follow yours once your location is known), sunrise, sunset and weather (`src/lib/sky.ts`); drag the sun to change the hour. The final page shows the sky at your session's hour.
 - **Focus room:** study timer with sounds generated in the browser (`src/pages/focus`, `src/lib/sound.ts`). Each person runs their own timer.
 - **Invite picture:** a PNG drawn in the browser (`src/pages/decide/drawInvite.tsx`).
 - **Schedule import:** reads `.ics` files and text-based PDFs in the browser (`src/lib/schedule`); nothing is uploaded. Scanned PDFs are not supported.
-- **Your location:** the Where page asks the browser for it, shows you as a blue dot and measures walking times from you. It is never saved or shared with the group. Without permission everything is based on City College.
+- **Your location:** asked for after you sign in or continue as a guest. It sets the weather, starts the map where you are and measures walking times from you. Open-Meteo gets it rounded to about 1 km. It is never saved or shared with the group. Without permission everything is based on City College.
 - **Place search:** Photon by Komoot. It gets the text you type and your location rounded to about 100 m.
 - **Gemini's pick:** finds real cafés and libraries near you with Photon, then Gemini chooses one for your time, weather and group size. Needs `GEMINI_API_KEY` in `.env.local`. Gemini gets only place names, walking times and session details. The key stays in the Vite server (`server/geminiPick.js`), so a static host such as GitHub Pages can't run this; move that file's logic to a server function, such as a Supabase Edge Function, before deploying.
 - **Accounts and shared groups:** Supabase email/password sign-up and sign-in when configured. Availability, votes, added spots, group membership, and confirmed sessions persist in PostgreSQL.
@@ -104,4 +106,4 @@ Run `npm run format` to tidy the code and `npm run build` to check it.
 
 - **Google sign-in is not connected.** Authentication currently uses Supabase email/password.
 - **Seat numbers are sample estimates** (`src/lib/seats.ts`). Google's Places API has no popular-times field, so this needs another source.
-- Opening hours are not checked. Weather is for City College (`CAMPUS` in `src/lib/config.ts`).
+- Opening hours are not checked. The fallback location is City College (`CAMPUS` in `src/lib/config.ts`).

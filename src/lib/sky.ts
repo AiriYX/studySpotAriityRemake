@@ -90,6 +90,12 @@ export function campusClock() {
   return read('hour') + read('minute') / 60;
 }
 
+/** The time on this device as a decimal hour. */
+export function deviceClock() {
+  const now = new Date();
+  return now.getHours() + now.getMinutes() / 60;
+}
+
 /** Blends two hex colours. An amount of 0 gives `from`, 1 gives `to`. */
 export function mixColors(from: string, to: string, amount: number) {
   const a = channels(from);
