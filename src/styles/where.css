@@ -1,32 +1,84 @@
 /* Step 2: the map, place search and voting. */
 
-.two {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
-  gap: 40px;
-  align-items: stretch;
+.page-where {
+  height: 100svh;
+  min-height: 560px;
 }
 
-aside {
+.where {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+}
+
+.panel {
+  position: absolute;
+  left: 20px;
+  top: 20px;
+  z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  width: 370px;
+  max-height: calc(100% - 56px); /* keeps the Google logo below it in view */
+  border-radius: 26px;
+  background: var(--ivory);
+  box-shadow: 0 10px 34px #174b4c33;
+  overflow: hidden;
 }
 
-aside > .wide {
-  margin-top: auto;
-  min-height: 56px;
-  border-radius: 28px;
+.panel[hidden],
+.panel > [hidden] {
+  display: none;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 12px 12px 20px;
+}
+
+.panel-head h1 {
+  font-size: 20px;
+}
+
+.panel-head a {
+  font-size: 14px;
+  text-underline-offset: 3px;
+}
+
+.panel-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 4px 14px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.panel-body > * {
+  flex: none;
+}
+
+.panel-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--line);
+}
+
+.panel-foot .btn {
+  flex: 1;
+  min-height: 46px;
 }
 
 .suggest {
   position: relative;
-}
-
-.suggest label {
-  display: block;
-  margin-bottom: 6px;
-  font-weight: 600;
 }
 
 .field {
@@ -36,14 +88,15 @@ aside > .wide {
 .field svg {
   position: absolute;
   left: 16px;
-  top: 16px;
+  top: 13px;
   pointer-events: none;
 }
 
 .field input {
   padding-left: 45px;
-  border-radius: 26px;
-  min-height: 52px;
+  border-radius: 23px;
+  min-height: 46px;
+  font-size: 15px;
 }
 
 .suggest ul {
@@ -114,17 +167,9 @@ aside > .wide {
   background: #e6f2fa;
 }
 
-.mapcard {
-  position: sticky;
-  top: 20px;
-  align-self: start;
-  overflow: hidden;
-  height: clamp(440px, calc(100svh - 200px), 700px);
-  display: grid;
-}
-
 .map {
-  position: relative;
+  position: absolute;
+  inset: 0;
   overflow: hidden;
   background: #faf6e9;
   isolation: isolate;
@@ -191,15 +236,52 @@ aside > .wide {
   color: var(--ivory);
 }
 
+.me-dot {
+  z-index: 3; /* above place names */
+}
+
+.me-dot i {
+  position: absolute;
+  left: -9px;
+  top: -9px;
+  width: 18px;
+  height: 18px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #2f7fd1;
+  box-shadow:
+    0 0 0 8px #2f7fd12e,
+    0 1px 5px #174b4c66;
+}
+
+.me-dot span {
+  position: absolute;
+  left: 50%;
+  top: 18px;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: #2168b3;
+  color: #fff;
+  font-size: 12px;
+  line-height: 19px;
+  transform: translateX(-50%);
+}
+
 .zoom {
   position: absolute;
-  right: 14px;
-  top: 14px;
+  right: 20px;
+  top: 20px;
   z-index: 3;
   display: grid;
   border-radius: 22px;
   overflow: hidden;
   background: var(--ivory);
+  box-shadow: 0 3px 12px #174b4c26;
+}
+
+.locate {
+  display: grid;
+  place-items: center;
 }
 
 .zoom button {
@@ -229,8 +311,8 @@ aside > .wide {
 
 .add {
   position: absolute;
-  left: 14px;
-  top: 14px;
+  left: 20px;
+  top: 20px;
   z-index: 4;
   display: grid;
   gap: 10px;
@@ -238,6 +320,7 @@ aside > .wide {
   padding: 16px;
   border-radius: 20px;
   background: var(--ivory);
+  box-shadow: 0 10px 34px #174b4c33;
 }
 
 .add .btn {
@@ -292,7 +375,7 @@ aside > .wide {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 8px;
+  gap: 4px;
 }
 
 .spots li {
@@ -393,29 +476,96 @@ aside > .wide {
   text-underline-offset: 3px;
 }
 
-aside .fine {
+.gemini {
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: #e6f2fa;
+  font-size: 14px;
+}
+
+.gemini h2 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 6px;
+  font-size: 16px;
+}
+
+.gemini h2 svg {
+  color: #b86a08;
+}
+
+.gemini b,
+.gemini small {
+  display: block;
+}
+
+.gemini b {
+  font-size: 16px;
+}
+
+.gemini p {
+  margin: 4px 0;
+}
+
+.gemini .row {
+  justify-content: start;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.gemini .btn {
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+
+.gemini .pale {
+  background: #fff;
+}
+
+.panel .fine {
   text-align: center;
 }
 
 @media (max-width: 960px) {
-  .two {
-    grid-template-columns: minmax(0, 1fr) 290px;
-    gap: 20px;
+  .panel {
+    width: 320px;
   }
 }
 
+/* On phones the panel sits under the map, so it never hides it. */
 @media (max-width: 740px) {
+  .where {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .map {
+    position: relative;
+    flex: 1;
+  }
+
+  .panel {
+    position: relative;
+    inset: auto;
+    width: auto;
+    max-height: 60%;
+    border-radius: 0;
+    box-shadow: 0 -6px 20px #174b4c1f;
+  }
+
   .zoom {
+    right: 12px;
+    top: 12px;
+  }
+
+  .zoom button:not(.locate) {
     display: none;
   }
 
-  .two {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .mapcard {
-    position: relative;
-    top: 0;
-    height: 360px;
+  .add {
+    left: 12px;
+    top: 12px;
   }
 }

@@ -1,5 +1,5 @@
 import { CAMPUS } from '../config';
-import { boundsOf, MAP_COLORS, MAP_PADDING } from './theme';
+import { boundsOf, MAP_COLORS } from './theme';
 import type { StartMap } from './types';
 
 const API_KEY: string | undefined = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
@@ -28,17 +28,19 @@ function loadGoogleMaps() {
 }
 
 /** Used instead of the open map when there is an API key. */
-export const startGoogleMap: StartMap = async (element, spots, onMove) => {
+export const startGoogleMap: StartMap = async (element, places, padding, onMove) => {
   await loadGoogleMaps();
   const map = new google.maps.Map(element, {
     center: CAMPUS,
     zoom: 14,
     disableDefaultUI: true,
     clickableIcons: false,
+    isFractionalZoomEnabled: true, // fits the pins snugly instead of jumping a whole step out
+    gestureHandling: 'greedy', // the page doesn't scroll, so one finger can move the map
     backgroundColor: MAP_COLORS.land,
     styles: mapStyles(),
   });
-  map.fitBounds(boundsOf(spots), MAP_PADDING);
+  map.fitBounds(boundsOf(places), padding);
   map.addListener('bounds_changed', onMove);
 
   // Google only shares pixel positions through an overlay, so add an empty one.
@@ -56,7 +58,8 @@ export const startGoogleMap: StartMap = async (element, spots, onMove) => {
     toPixels: place =>
       overlay.getProjection()?.fromLatLngToContainerPixel(new google.maps.LatLng(place)) ?? null,
     center: () => map.getCenter()!.toJSON(),
-    panTo: place => map.panTo(place),
+    fit: (places, padding) => map.fitBounds(boundsOf(places), padding),
+    panBy: (x, y) => map.panBy(x, y),
     zoomBy: steps => map.setZoom((map.getZoom() ?? 14) + steps),
     destroy: () => {
       overlay.setMap(null);
