@@ -1,5 +1,6 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Brand } from '../../components/Brand';
+import { takeDueWallRequest } from '../../lib/due';
 import { usePlanner } from '../../state/PlannerContext';
 import type { LiveSky } from '../../state/useLiveSky';
 import { ComingUp } from './ComingUp';
@@ -15,6 +16,11 @@ export function LandingPage({ sky }: { sky: LiveSky }) {
   const howItWorks = useRef<HTMLElement>(null);
   const dueWall = useRef<HTMLElement>(null);
   const startLink = user ? '#/when' : '#/signin';
+
+  // "See all" in the clementine popout lands on the countdown instead of the top.
+  useEffect(() => {
+    if (takeDueWallRequest()) scrollToSection(dueWall.current);
+  }, []);
 
   return (
     <div className="landing">
@@ -42,7 +48,7 @@ export function LandingPage({ sky }: { sky: LiveSky }) {
       </section>
       <footer>
         <Brand />
-        <span>A student project, made around City College of New York</span>
+        <span>Sprouted at City College 🌱</span>
       </footer>
     </div>
   );
