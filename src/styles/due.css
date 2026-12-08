@@ -187,12 +187,13 @@
   background: #ffffff66;
 }
 
-/* The floating clementine sits bottom left, and its popout opens to the right. */
+/* The floating clementine starts bottom left and can be dragged to any corner. */
 .clementine {
   position: fixed;
-  left: 28px;
-  bottom: 28px;
   z-index: 15;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
   display: grid;
   place-items: center;
   width: 92px;
@@ -206,6 +207,7 @@
 .clementine svg {
   width: 72px;
   height: 72px;
+  pointer-events: none;
 }
 
 .clementine-count {
@@ -225,8 +227,6 @@
 
 .due-popout {
   position: fixed;
-  left: 132px;
-  bottom: 28px;
   z-index: 15;
   display: flex;
   flex-direction: column;
@@ -240,6 +240,69 @@
   color: var(--green);
   box-shadow: 0 18px 40px #174b4c47;
   animation: due-pop-out 0.2s ease-out;
+}
+
+.clementine.at-bottom-left,
+.clementine.at-top-left {
+  left: 28px;
+}
+
+.clementine.at-bottom-right,
+.clementine.at-top-right {
+  right: 28px;
+}
+
+.clementine.at-bottom-left,
+.clementine.at-bottom-right,
+.due-popout.at-bottom-left,
+.due-popout.at-bottom-right {
+  bottom: 28px;
+}
+
+/* Top corners sit under the page header. */
+.clementine.at-top-left,
+.clementine.at-top-right,
+.due-popout.at-top-left,
+.due-popout.at-top-right {
+  top: 104px;
+}
+
+.due-popout.at-top-left,
+.due-popout.at-top-right {
+  max-height: calc(100dvh - 132px);
+}
+
+/* The popout opens toward the middle of the screen. */
+.due-popout.at-bottom-left,
+.due-popout.at-top-left {
+  left: 132px;
+}
+
+.due-popout.at-bottom-right,
+.due-popout.at-top-right {
+  right: 132px;
+  animation-name: due-pop-out-left;
+}
+
+/* Keeps the map's credit line and zoom buttons in view on the Where page. */
+.clementine.on-where.at-bottom-right,
+.due-popout.on-where.at-bottom-right {
+  bottom: 52px;
+}
+
+.clementine.on-where.at-top-right {
+  right: 96px;
+}
+
+.due-popout.on-where.at-top-right {
+  right: 200px;
+}
+
+@keyframes due-pop-out-left {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
 }
 
 @keyframes due-pop-out {
@@ -328,11 +391,24 @@
   flex: none;
 }
 
-/* On phones there's no room beside the button, so the popout opens above it. */
+/* The header takes two rows on small screens, so top corners start lower. */
+@media (max-width: 740px) {
+  .clementine.at-top-left,
+  .clementine.at-top-right,
+  .due-popout.at-top-left,
+  .due-popout.at-top-right {
+    top: 170px;
+  }
+
+  .due-popout.at-top-left,
+  .due-popout.at-top-right {
+    max-height: calc(100dvh - 184px);
+  }
+}
+
+/* On phones there's no room beside the button, so the popout opens above or below it. */
 @media (max-width: 600px) {
   .clementine {
-    left: 14px;
-    bottom: 14px;
     width: 68px;
     height: 68px;
     border-width: 4px;
@@ -344,11 +420,55 @@
   }
 
   .due-popout {
+    width: auto;
+  }
+
+  .clementine.at-bottom-left,
+  .clementine.at-top-left {
+    left: 14px;
+  }
+
+  .clementine.at-bottom-right,
+  .clementine.at-top-right {
+    right: 14px;
+  }
+
+  .clementine.at-bottom-left,
+  .clementine.at-bottom-right {
+    bottom: 14px;
+  }
+
+  .due-popout.at-bottom-left,
+  .due-popout.at-bottom-right,
+  .due-popout.at-top-left,
+  .due-popout.at-top-right {
     left: 14px;
     right: 14px;
+  }
+
+  .due-popout.at-bottom-left,
+  .due-popout.at-bottom-right {
     bottom: 94px;
-    width: auto;
     max-height: calc(100dvh - 108px);
+  }
+
+  .due-popout.at-top-left,
+  .due-popout.at-top-right {
+    top: 246px;
+    max-height: calc(100dvh - 260px);
+  }
+
+  .clementine.on-where.at-bottom-right {
+    bottom: 40px;
+  }
+
+  .due-popout.on-where.at-bottom-right {
+    bottom: 120px;
+    max-height: calc(100dvh - 134px);
+  }
+
+  .due-popout.on-where.at-top-right {
+    right: 14px;
   }
 }
 
