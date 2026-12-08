@@ -1,15 +1,11 @@
-import { MapPin } from 'lucide-react';
 import { Brand } from '../../components/Brand';
 import { BuddyTable } from '../../components/buddies/BuddyTable';
 import { Cloud } from '../../components/scenery/Cloud';
 import { FallingWeather } from '../../components/scenery/FallingWeather';
 import { Stars } from '../../components/scenery/Stars';
 import { SunSlider } from '../../components/scenery/SunSlider';
-import { friendlyDayText, timeText } from '../../lib/dates';
 import { skyAt, skyStyle } from '../../lib/sky';
-import { usePlanner } from '../../state/PlannerContext';
 import type { LiveSky } from '../../state/useLiveSky';
-import type { UpcomingItem } from './useUpcoming';
 
 const DAY_LINES = [
   'Who’s free Thursday?',
@@ -26,16 +22,12 @@ const NIGHT_LINES = ['Zzz', 'One more chapter', 'Five more minutes', 'Is the lib
 type Props = {
   sky: LiveSky;
   startLink: string;
-  nextUp?: UpcomingItem;
-  onShowComingUp: () => void;
   onShowHowItWorks: () => void;
-  onShowDueDates: () => void;
 };
 
 /** The first screen: the headline under a sky that follows the real one. */
 export function Hero(props: Props) {
-  const { sky, startLink, nextUp, onShowComingUp, onShowHowItWorks, onShowDueDates } = props;
-  const { user } = usePlanner();
+  const { sky, startLink, onShowHowItWorks } = props;
   const colors = skyAt(sky.hour);
   const { isNight, dark } = colors;
 
@@ -50,14 +42,14 @@ export function Hero(props: Props) {
       <nav>
         <Brand />
         <div>
-          <button className="navlink" onClick={onShowDueDates}>
-            Due dates
+          <button className="navlink" onClick={onShowHowItWorks}>
+            How it works
           </button>
           <a className="navlink" href="#/focus">
             Focus room
           </a>
           <a className="btn pale" href={startLink}>
-            {user ? 'My session' : 'Sign in'}
+            Sign in
           </a>
         </div>
       </nav>
@@ -75,17 +67,6 @@ export function Hero(props: Props) {
             How it works
           </button>
         </div>
-        {nextUp && (
-          <button className="sign" onClick={onShowComingUp}>
-            <MapPin size={19} />
-            <span>
-              Next up:{' '}
-              <b>
-                {nextUp.title}, {friendlyDayText(nextUp.day)} at {timeText(nextUp.from)}
-              </b>
-            </span>
-          </button>
-        )}
       </div>
 
       <BuddyTable

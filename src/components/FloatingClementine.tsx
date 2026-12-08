@@ -5,8 +5,7 @@ import type { Route } from '../state/useRoute';
 import { Clementine } from './Clementine';
 import { DuePopout } from './DuePopout';
 
-// Every page except sign in. '' is the home page.
-const PAGES_WITH_CLEMENTINE: Route[] = ['', 'when', 'where', 'decide', 'focus', 'profile'];
+const PAGES_WITH_CLEMENTINE: Route[] = ['home', 'when', 'where', 'decide', 'focus', 'profile'];
 const POPOUT_ID = 'due-popout';
 
 /** A button in the corner that pops out the due dates. */
@@ -32,9 +31,7 @@ export function FloatingClementine({ route }: { route: Route }) {
     return () => removeEventListener('keydown', closeOnEscape);
   }, [isOpen]);
 
-  // Signed out visitors get the sign in screen on the planner pages.
-  const isSigningIn = !user && route !== 'focus' && route !== '';
-  if (backendLoading || isSigningIn || !PAGES_WITH_CLEMENTINE.includes(route)) return null;
+  if (backendLoading || !user || !PAGES_WITH_CLEMENTINE.includes(route)) return null;
 
   const soon = due.upcoming.filter(isDueSoon).length;
   return (
@@ -50,7 +47,7 @@ export function FloatingClementine({ route }: { route: Route }) {
         <Clementine />
         {soon > 0 && <span className="clementine-count">{soon}</span>}
       </button>
-      {isOpen && <DuePopout id={POPOUT_ID} isHome={route === ''} onClose={close} />}
+      {isOpen && <DuePopout id={POPOUT_ID} isHome={route === 'home'} onClose={close} />}
     </>
   );
 }
