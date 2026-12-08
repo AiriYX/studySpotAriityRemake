@@ -2,11 +2,12 @@ import { useMemo, useState } from 'react';
 import { Brand } from '../../components/Brand';
 import { BuddyTable } from '../../components/buddies/BuddyTable';
 import { Confetti } from '../../components/scenery/Confetti';
+import { FallingWeather } from '../../components/scenery/FallingWeather';
 import { OrangeSlice } from '../../components/scenery/OrangeSlice';
 import { Stars } from '../../components/scenery/Stars';
 import { hourText } from '../../lib/dates';
 import { skyAt, skyStyle } from '../../lib/sky';
-import { unlockAudio } from '../../lib/sound';
+import { unlockAudio, type Sound } from '../../lib/sound';
 import { usePlanner } from '../../state/PlannerContext';
 import { SoundPicker } from './SoundPicker';
 import { TimerButtons } from './TimerButtons';
@@ -23,6 +24,7 @@ export function FocusPage({ skyHour }: { skyHour: number }) {
   const { plan } = usePlanner();
   const { decided } = plan;
   const [together, setTogether] = useState(false);
+  const [sound, setSound] = useState<Sound>('Off');
 
   // The group's confirmed session, if there is one. It travels in the invite link.
   const groupSession = useMemo(() => (decided ? sessionWindow(decided) : null), [decided]);
@@ -36,6 +38,12 @@ export function FocusPage({ skyHour }: { skyHour: number }) {
   return (
     <div className={`focus ${sky.isNight ? 'night' : ''}`} style={skyStyle(sky)}>
       <Stars dark={sky.dark} />
+      {sound === 'Rain' && (
+        <>
+          <FallingWeather type="rain" />
+          <FallingWeather type="rain" />
+        </>
+      )}
       <nav>
         <Brand />
         <span className="eaten-count">{finishedText(finishedToday)}</span>
@@ -89,7 +97,7 @@ export function FocusPage({ skyHour }: { skyHour: number }) {
               ))}
             </div>
           )}
-          <SoundPicker />
+          <SoundPicker onChange={setSound} />
         </div>
       </main>
 
