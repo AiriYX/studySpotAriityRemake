@@ -32,12 +32,12 @@ export function BuddyTable({ buddies, lines = [], happy, mood, sleepy, dark = 0 
 
   function moodAt(seat: number) {
     const dozing = sleepy && seat % 2 === 0 ? 'sleep' : undefined;
-    return clickedMoods[buddies[seat]] ?? mood ?? dozing;
+    return clickedMoods[seat] ?? mood ?? dozing;
   }
 
   function changeMood(seat: number) {
     const next = nextMood(moodAt(seat));
-    setClickedMoods(current => ({ ...current, [buddies[seat]]: next }));
+    setClickedMoods(current => ({ ...current, [seat]: next }));
     interrupt(seat, next ? MOOD_LINES[next] : 'Back to work');
   }
 
@@ -48,7 +48,7 @@ export function BuddyTable({ buddies, lines = [], happy, mood, sleepy, dark = 0 
         <svg viewBox={`0 100 ${SCENE_WIDTH} 216`} role="group" aria-label="Study buddies">
           {buddies.map((number, seat) => (
             <SeatedBuddy
-              key={number}
+              key={seat}
               number={number}
               seat={seat}
               x={seatX(seat)}

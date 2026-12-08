@@ -177,6 +177,19 @@ export function useCloudPlanner() {
     setGroupId(joined.data);
   }
 
+  async function saveProfile(name: string, avatar: number, bio: string) {
+    if (!supabase || !userId) throw new Error('Sign in first.');
+    const { error } = await supabase.rpc('save_study_profile', {
+      p_name: name,
+      p_avatar: avatar,
+      p_bio: bio,
+    });
+    if (error) throw error;
+    await refresh.current();
+    const result = await supabase.auth.getUser();
+    if (!result.error && activeUser.current === userId) setUser(result.data.user);
+  }
+
   const snapshot = shared && shared.userId === userId && shared.id === groupId ? shared : null;
   return {
     user,
@@ -191,5 +204,6 @@ export function useCloudPlanner() {
     change,
     createGroup,
     joinGroup,
+    saveProfile,
   };
 }
