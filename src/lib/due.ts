@@ -1,4 +1,4 @@
-// Exams, quizzes and assignments the student is counting down to.
+// Exams, quizzes, assignments and projects the student is counting down to.
 
 import { dayKeyFromToday, daysUntil } from './dates';
 import { readJson, removeKey, writeJson } from './storage';
@@ -6,7 +6,7 @@ import { readJson, removeKey, writeJson } from './storage';
 /** Anything this close gets a highlighted card and a reminder banner. */
 const SOON_DAYS = 3;
 
-export const DUE_KINDS = ['Exam', 'Quiz', 'Assignment'] as const;
+export const DUE_KINDS = ['Exam', 'Quiz', 'Assignment', 'Project'] as const;
 export type DueKind = (typeof DUE_KINDS)[number];
 
 export type DueItem = { id: string; title: string; kind: DueKind; day: string };

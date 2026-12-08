@@ -372,6 +372,43 @@
   height: 76px;
 }
 
+/* Notes due within 3 days hop now and then. Today's hops more often. Uses `translate`,
+   so each note keeps its tilt. */
+.due li.mood-today,
+.due li.mood-soon {
+  animation: due-hop 3s ease-in-out infinite;
+}
+
+.due li.mood-today {
+  animation-duration: 1.8s;
+}
+
+/* Holds still while you aim for the close button. */
+.due li:hover,
+.due li:focus-within {
+  animation-play-state: paused;
+}
+
+@keyframes due-hop {
+  0%,
+  55%,
+  100% {
+    translate: 0 0;
+  }
+  68% {
+    translate: 0 -12px;
+  }
+  80% {
+    translate: 0 0;
+  }
+  88% {
+    translate: 0 -5px;
+  }
+  94% {
+    translate: 0 0;
+  }
+}
+
 .due-left {
   font-size: 26px;
   font-weight: 700;
