@@ -12,7 +12,7 @@ export function Clementine() {
         strokeLinecap="round"
       />
       <path d="M4 -55C10 -74 30 -77 44 -68C37 -53 19 -47 4 -55Z" fill="#6E9440" />
-      <g fill="#173B3C">
+      <g className="eyes" fill="#173B3C">
         <circle cx="-17" cy="-3" r="7" />
         <circle cx="17" cy="-3" r="7" />
       </g>
