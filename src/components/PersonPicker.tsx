@@ -2,7 +2,8 @@ import { usePlanner } from '../state/PlannerContext';
 
 /** Choose whose hours and votes you're filling in. */
 export function PersonPicker() {
-  const { plan, actor, actAs } = usePlanner();
+  const { plan, actor, actAs, isShared } = usePlanner();
+  if (isShared) return <span>{actor.name} (you)</span>;
   return (
     <select
       id="acting"

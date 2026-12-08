@@ -3,7 +3,16 @@ import { everyoneIsFree } from '../lib/bestTimes';
 import { hourText, parseSlot, weekdayText } from '../lib/dates';
 import { isSamePlace, type Place } from '../lib/places';
 import * as changes from '../lib/planChanges';
-import { isInviteLink, loadPlan, planFromInviteLink, savePlan } from '../lib/planStorage';
+import {
+  clearGroupInvite,
+  isInviteLink,
+  loadPlan,
+  makeGroupInviteLink,
+  makeInviteLink,
+  planFromInviteLink,
+  readGroupInvite,
+  savePlan,
+} from '../lib/planStorage';
 import {
   deleteSchedule,
   freeSlotsAround,
@@ -12,9 +21,11 @@ import {
 } from '../lib/schedule/schedule';
 import type { Schedule } from '../lib/schedule/types';
 import { readJson, removeKey, writeJson } from '../lib/storage';
+import { backendConfigured, errorText, supabase } from '../lib/supabase';
 import { newId } from '../lib/text';
 import type { Decided, Person, Plan, Spot, StartTime } from '../lib/types';
 import { useForecast } from './useForecast';
+import { useCloudPlanner, type PlanAction } from './useCloudPlanner';
 import { goTo } from './useRoute';
 import { useToast } from './useToast';
 
@@ -48,31 +59,67 @@ export function usePlanner() {
 }
 
 function usePlannerState() {
-  const [plan, setPlan] = useState(loadPlan);
-  const [user, setUser] = useState(() => readJson<Person>(localStorage, USER_KEY));
+  const cloud = useCloudPlanner();
+  const [localPlan, setPlan] = useState(loadPlan);
+  const [demoUser, setUser] = useState(() => readJson<Person>(localStorage, USER_KEY));
   const [choice, setChoice] = useState(
     () => readJson<Choice>(sessionStorage, CHOICE_KEY) ?? FIRST_CHOICE,
   );
-  const [schedule, setSchedule] = useState(loadSchedule);
+  const [storedSchedule, setStoredSchedule] = useState<{
+    userId?: string;
+    value: Schedule | null;
+  }>(() => ({ value: loadSchedule() }));
   const [invitation, setInvitation] = useState(planFromInviteLink);
+  const [groupInvite, setGroupInvite] = useState(readGroupInvite);
   const [actingId, setActingId] = useState('');
   const [tieBreakerId, setTieBreakerId] = useState('');
   const weather = useForecast();
   const toast = useToast();
   const { say } = toast;
+  const isShared = !!cloud.user;
+  const plan = cloud.snapshot?.plan ?? localPlan;
+  const user: Person | null = cloud.user
+    ? { id: cloud.user.id, name: String(cloud.user.user_metadata.name || 'You') }
+    : demoUser;
+  const schedule = storedSchedule.userId === cloud.user?.id ? storedSchedule.value : null;
+
+  function setSchedule(value: Schedule | null) {
+    setStoredSchedule({ userId: cloud.user?.id, value });
+  }
 
   const you = plan.people.find(person => person.id === user?.id) ?? plan.people[0];
   /** Whose hours and votes are being filled in. Usually you. */
-  const actor = plan.people.find(person => person.id === actingId) ?? you;
+  const actor = (!isShared && plan.people.find(person => person.id === actingId)) || you;
+
+  useEffect(() => {
+    setStoredSchedule({ userId: cloud.user?.id, value: loadSchedule(cloud.user?.id) });
+  }, [cloud.user?.id]);
+
+  useEffect(() => {
+    setChoice(FIRST_CHOICE);
+    setActingId('');
+    setTieBreakerId('');
+  }, [cloud.groupId]);
 
   useEffect(() => {
     const checkForInvite = () => {
       const plan = planFromInviteLink();
       if (plan) setInvitation(plan);
+      setGroupInvite(readGroupInvite());
     };
     addEventListener('hashchange', checkForInvite);
     return () => removeEventListener('hashchange', checkForInvite);
   }, []);
+
+  async function changeShared(action: PlanAction, data: Record<string, unknown> = {}) {
+    try {
+      await cloud.change(action, data);
+      return true;
+    } catch (error) {
+      say(errorText(error));
+      return false;
+    }
+  }
 
   function updatePlan(change: (plan: Plan) => Plan) {
     setPlan(current => {
@@ -99,6 +146,10 @@ function usePlannerState() {
 
   /** A blank name keeps the example name. */
   function signIn(name: string) {
+    if (isShared) {
+      goTo('when');
+      return;
+    }
     const first = plan.people[0];
     if (name) {
       updatePlan(plan =>
@@ -109,7 +160,31 @@ function usePlannerState() {
     goTo('when');
   }
 
-  function signOut() {
+  async function authenticate(name: string, email: string, password: string, create: boolean) {
+    if (!supabase) throw new Error('Supabase is not configured. See the setup instructions.');
+    const result = create
+      ? await supabase.auth.signUp({
+          email,
+          password,
+          options: { data: { name }, emailRedirectTo: `${location.origin}${location.pathname}` },
+        })
+      : await supabase.auth.signInWithPassword({ email, password });
+    if (result.error) throw result.error;
+    if (!result.data.session) return false;
+    removeKey(localStorage, USER_KEY);
+    setUser(null);
+    goTo('when');
+    return true;
+  }
+
+  async function signOut() {
+    if (supabase && isShared) {
+      const { error } = await supabase.auth.signOut();
+      if (error) {
+        say(errorText(error));
+        return;
+      }
+    }
     removeKey(localStorage, USER_KEY);
     setUser(null);
     goTo('');
@@ -118,6 +193,10 @@ function usePlannerState() {
   // Free hours
 
   function markSlots(slots: string[], isFree: boolean) {
+    if (isShared) {
+      void changeShared('mark-slots', { slots, isFree });
+      return;
+    }
     const next = changes.markSlots(plan, actor.id, slots, isFree);
     updatePlan(plan => changes.setFreeSlots(plan, actor.id, next.free[actor.id]));
 
@@ -130,73 +209,106 @@ function usePlannerState() {
     }
   }
 
-  function importSchedule(schedule: Schedule) {
-    saveSchedule(schedule);
+  async function importSchedule(schedule: Schedule) {
+    if (isShared && !(await changeShared('set-free', { slots: freeSlotsAround(schedule) })))
+      return false;
+    saveSchedule(schedule, cloud.user?.id);
     setSchedule(schedule);
     setActingId('');
-    updatePlan(plan => changes.setFreeSlots(plan, you.id, freeSlotsAround(schedule)));
+    if (!isShared)
+      updatePlan(plan => changes.setFreeSlots(plan, you.id, freeSlotsAround(schedule)));
     say('Schedule added. Your free hours are filled in.');
+    return true;
   }
 
   function forgetSchedule() {
-    deleteSchedule();
+    deleteSchedule(cloud.user?.id);
     setSchedule(null);
     say('Schedule removed. Your marked hours stay.');
   }
 
   // Places and votes
 
-  const toggleVote = (spot: Spot) =>
-    updatePlan(plan => changes.toggleVote(plan, spot.id, actor.id));
+  function toggleVote(spot: Spot) {
+    if (isShared) void changeShared('toggle-vote', { spotId: spot.id });
+    else updatePlan(plan => changes.toggleVote(plan, spot.id, actor.id));
+  }
 
-  function addSpot(details: Omit<Spot, 'id' | 'custom'>) {
+  async function addSpot(details: Omit<Spot, 'id' | 'custom'>) {
     const spot: Spot = { ...details, id: newId(), custom: true };
-    updatePlan(plan => changes.addSpot(plan, spot, actor.id));
+    if (isShared) {
+      if (!(await changeShared('add-spot', spot))) return false;
+    } else updatePlan(plan => changes.addSpot(plan, spot, actor.id));
     choose({ spot: spot.id });
     say(`${spot.name} added with ${actor.name}’s vote.`);
+    return true;
   }
 
   /** Adds a search result, or votes for it if it's already on the list. */
-  function suggestPlace(place: Place) {
+  async function suggestPlace(place: Place) {
     const existing = plan.spots.find(spot => isSamePlace(spot, place));
     if (!existing) {
       const { name, kind, lat, lng } = place;
-      addSpot({ name, kind, lat, lng });
-      return;
+      return addSpot({ name, kind, lat, lng });
     }
     choose({ spot: existing.id });
-    if (plan.votes[existing.id]?.includes(actor.id))
+    if (plan.votes[existing.id]?.includes(actor.id)) {
       say(`${existing.name} is already on the list.`);
-    else toggleVote(existing);
+      return true;
+    }
+    if (isShared) return changeShared('toggle-vote', { spotId: existing.id });
+    toggleVote(existing);
+    return true;
   }
 
   function removeSpot(spot: Spot) {
-    updatePlan(plan => changes.removeSpot(plan, spot.id));
+    if (isShared) void changeShared('remove-spot', { spotId: spot.id });
+    else updatePlan(plan => changes.removeSpot(plan, spot.id));
     choose({ spot: null });
   }
 
   // The final decision
 
   function confirmSession(decided: Decided) {
-    updatePlan(plan => changes.setDecided(plan, decided));
+    if (isShared) {
+      void changeShared('confirm', {
+        day: decided.day,
+        hour: decided.hour,
+        len: decided.len,
+        spotId: decided.spot.id,
+      });
+    } else updatePlan(plan => changes.setDecided(plan, decided));
     scrollTo(0, 0);
   }
 
   function reopenVote() {
     setTieBreakerId('');
-    updatePlan(plan => changes.setDecided(plan, undefined));
+    if (isShared) void changeShared('reopen');
+    else updatePlan(plan => changes.setDecided(plan, undefined));
   }
 
   // The group
 
-  function saveGroup(nameFor: (person: Person) => string, newPersonName: string) {
+  async function saveGroup(nameFor: (person: Person) => string, newPersonName: string) {
+    if (isShared) return changeShared('rename-self', { name: nameFor(you) || you.name });
     updatePlan(plan => changes.addPerson(changes.renamePeople(plan, nameFor), newPersonName));
+    return true;
   }
 
-  const removePerson = (person: Person) =>
-    updatePlan(plan => changes.removePerson(plan, person.id));
+  function removePerson(person: Person) {
+    if (isShared) void changeShared('remove-member', { userId: person.id });
+    else updatePlan(plan => changes.removePerson(plan, person.id));
+  }
 
-  function startOver() {
+  async function startOver() {
+    if (isShared) {
+      try {
+        await cloud.createGroup();
+      } catch (error) {
+        say(errorText(error));
+      }
+      return;
+    }
     updatePlan(() => changes.startOver(you));
     choose({ time: null });
   }
@@ -206,10 +318,40 @@ function usePlannerState() {
   function closeInvitation() {
     if (isInviteLink()) history.replaceState(null, '', '#/when');
     setInvitation(null);
+    setGroupInvite(null);
+    clearGroupInvite();
+  }
+
+  async function joinSharedInvitation() {
+    if (!groupInvite) return;
+    try {
+      await cloud.joinGroup(groupInvite);
+      closeInvitation();
+      say('You joined the group. Changes are shared live.');
+    } catch (error) {
+      say(errorText(error));
+    }
+  }
+
+  function copyInvitation() {
+    if (isShared && cloud.snapshot) {
+      return toast.copyText(
+        makeGroupInviteLink(cloud.snapshot.inviteToken),
+        'Invite copied. Anyone with this link can join, so share it privately.',
+      );
+    }
+    return toast.copyText(
+      makeInviteLink(plan),
+      'Invite copied. This demo link opens a separate copy.',
+    );
   }
 
   /** Join as someone already in the plan, or as a new person. */
   function joinInvitation(existing: Person | null) {
+    if (isShared) {
+      say('This is an old demo link. Ask your friend for a live group invitation.');
+      return;
+    }
     if (!invitation || !user) return;
     const person = existing ?? { id: newId(), name: user.name };
     let joined = invitation;
@@ -228,6 +370,20 @@ function usePlannerState() {
   return {
     plan,
     user,
+    isShared,
+    backendConfigured,
+    backendLoading: cloud.loading,
+    backendError: cloud.error,
+    retryBackend: cloud.retry,
+    groups: cloud.groups,
+    groupId: cloud.groupId,
+    switchGroup: cloud.switchGroup,
+    isGroupOwner: cloud.snapshot?.ownerId === user?.id,
+    groupInvite,
+    joinSharedInvitation,
+    copyInvitation,
+    resetInvitation: () => changeShared('rotate-invite'),
+    renameGroup: (name: string) => changeShared('rename-group', { name }),
     you,
     actor,
     actAs: setActingId,
@@ -245,6 +401,7 @@ function usePlannerState() {
     /** Each person's place in the group decides which buddy they are. */
     buddyNumber: (person: Person) => plan.people.findIndex(other => other.id === person.id),
     signIn,
+    authenticate,
     signOut,
     markSlots,
     importSchedule,

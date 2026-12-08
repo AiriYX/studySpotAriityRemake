@@ -3,17 +3,23 @@ import { useState, type FormEvent } from 'react';
 import type { Place } from '../../lib/places';
 import { MIN_SEARCH_LENGTH, usePlaceSearch } from './usePlaceSearch';
 
-type Props = { onPick: (place: Place) => void; onPlaceByHand: (name: string) => void };
+type Props = { onPick: (place: Place) => Promise<boolean>; onPlaceByHand: (name: string) => void };
 
 /** Type a place, pick a match, or put an unlisted one on the map by hand. */
 export function PlaceSearch({ onPick, onPlaceByHand }: Props) {
   const [text, setText] = useState('');
+  const [pending, setPending] = useState(false);
   const query = text.trim();
   const { places, failed } = usePlaceSearch(query);
 
-  function pick(place: Place) {
-    onPick(place);
-    setText('');
+  async function pick(place: Place) {
+    if (pending) return;
+    setPending(true);
+    try {
+      if (await onPick(place)) setText('');
+    } finally {
+      setPending(false);
+    }
   }
 
   function placeByHand() {
@@ -52,7 +58,7 @@ export function PlaceSearch({ onPick, onPlaceByHand }: Props) {
           {failed && <li className="note">Search isn’t available right now.</li>}
           {places?.map(place => (
             <li key={place.key}>
-              <button type="button" onClick={() => pick(place)}>
+              <button type="button" disabled={pending} onClick={() => pick(place)}>
                 <b>{place.name}</b>
                 <span>{place.address || place.kind}</span>
               </button>

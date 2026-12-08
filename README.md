@@ -1,22 +1,40 @@
 # Studyspot
 
-Pick when _and_ where to study together. Pages: animated index (`#/`), sign-in placeholder (`#/signin`), When (`#/when`), Where (`#/where`), Decide (`#/decide`) and the focus room (`#/focus`).
+Pick when _and_ where to study together. Pages: animated index (`#/`), sign-in (`#/signin`), When (`#/when`), Where (`#/where`), Decide (`#/decide`) and the focus room (`#/focus`).
 
 ```bash
 npm install
 npm run dev
 ```
 
+## Hosted Supabase setup
+
+The React app runs on localhost; Supabase hosts authentication, PostgreSQL, the API, and realtime updates. No Docker or separate Express server is needed.
+
+1. Create a project at [Supabase](https://supabase.com/dashboard).
+2. In its SQL Editor, run `supabase/migrations/202612080001_shared_planning.sql` once. This creates the tables, row-level access rules, authenticated database functions, and realtime publication entry.
+3. Copy `.env.example` to `.env.local`. Set `VITE_SUPABASE_URL` to your project URL and `VITE_SUPABASE_PUBLISHABLE_KEY` to its **publishable** key (the legacy **anon** key also works). Find them in the project's Connect dialog or API settings. Never put a secret/service-role key, database password, or connection string in a `VITE_` variable: these variables are public browser code.
+4. Under Authentication > URL Configuration, set the Site URL to `http://localhost:5173` and add `http://localhost:5173/**` to the redirect allowlist. If Vite uses another port or you deploy the frontend later, add that URL too.
+5. Keep the Email provider enabled. Configure the project's minimum password length as at least eight characters. With email confirmation enabled, users must follow the confirmation email before signing in. For public use, configure custom SMTP and appropriate Auth rate limits.
+6. Restart `npm run dev`, open `#/signin`, and create an account. A fresh account gets an empty group with the five starter places, not the demo's sample people or votes.
+
+Open **Group** to rename your group, copy its invitation, or create/switch groups. Test sharing with a second account in another browser profile: open the invitation, sign in, and join. Availability, suggestions, votes, and confirmed sessions should update in both browsers. Realtime uses the `study_groups` table; the app also refreshes on focus, reconnection, and every 15 seconds to recover missed events.
+
+Only group members can read a group's data. Database functions derive the acting user from Supabase Auth, so members cannot submit someone else's availability or votes. Only the owner can rename the group, remove other members, or disable an old invite link. Any member can suggest/remove places and confirm/reopen a session. Treat invite links as private: anyone with a valid link and an account can join, up to eight people.
+
+Imported schedule files and class details stay on the device, stored separately per signed-in account; only the derived free hours are shared. Guest mode remains browser-only, and its older snapshot invitations still work separately. Guest plans are not automatically uploaded when signing in. Leave both Supabase variables blank to run only the guest demo.
+
 ## Where things are
 
-| Folder           | What's in it                                                                         |
-| ---------------- | ------------------------------------------------------------------------------------ |
-| `src/App.tsx`    | Picks which page to show                                                             |
-| `src/pages`      | One folder per page: `landing`, `sign-in`, `when`, `where`, `decide`, `focus`        |
-| `src/components` | Pieces used on more than one page, including the `buddies` and `scenery` drawings    |
-| `src/state`      | The shared plan and everything a page can do with it (`usePlanner`)                  |
-| `src/lib`        | Plain logic with no React: dates, votes, best times, weather, schedule reading, maps |
-| `src/styles`     | One stylesheet per page, plus shared ones                                            |
+| Folder                | What's in it                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------ |
+| `src/App.tsx`         | Picks which page to show                                                             |
+| `src/pages`           | One folder per page: `landing`, `sign-in`, `when`, `where`, `decide`, `focus`        |
+| `src/components`      | Pieces used on more than one page, including the `buddies` and `scenery` drawings    |
+| `src/state`           | The shared plan and everything a page can do with it (`usePlanner`)                  |
+| `src/lib`             | Plain logic with no React: dates, votes, best times, weather, schedule reading, maps |
+| `src/styles`          | One stylesheet per page, plus shared ones                                            |
+| `supabase/migrations` | PostgreSQL schema, access policies, and server-side planning operations              |
 
 Run `npm run format` to tidy the code and `npm run build` to check it.
 
@@ -29,11 +47,11 @@ Run `npm run format` to tidy the code and `npm run build` to check it.
 - **Invite picture:** a PNG drawn in the browser (`src/pages/decide/drawInvite.tsx`).
 - **Schedule import:** reads `.ics` files and text-based PDFs in the browser (`src/lib/schedule`); nothing is uploaded. Scanned PDFs are not supported.
 - **Place search:** Photon by Komoot. The text typed in "Suggest a place" is sent there.
-- **Availability, votes, added spots:** saved in this browser. "Copy invite link" (in Group) packs the whole plan into a URL.
+- **Accounts and shared groups:** Supabase email/password sign-up and sign-in when configured. Availability, votes, added spots, group membership, and confirmed sessions persist in PostgreSQL.
+- **Invitations and live sync:** signed-in users share one group through a private invitation link. Changes sync between members. In guest mode, data stays in browser storage and invitations carry a separate snapshot.
 
 ## What is not
 
-- **Sign-in is a placeholder** (`src/pages/sign-in/SignInPage.tsx`). It checks nothing and keeps only a first name in the browser.
+- **Google sign-in is not connected.** Authentication currently uses Supabase email/password.
 - **Seat numbers are sample estimates** (`src/lib/seats.ts`). Google's Places API has no popular-times field, so this needs another source.
-- **No live sync.** A plan link is a copy; friends' changes do not flow back. That needs a small backend.
 - Opening hours are not checked. Walking times and weather are for City College (`CAMPUS` in `src/lib/config.ts`).

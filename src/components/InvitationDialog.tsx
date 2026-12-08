@@ -5,8 +5,49 @@ import { Dialog } from './Dialog';
 
 /** Shown after opening a friend's invite link. */
 export function InvitationDialog() {
-  const { invitation, joinInvitation, closeInvitation } = usePlanner();
+  const {
+    invitation,
+    joinInvitation,
+    closeInvitation,
+    groupInvite,
+    joinSharedInvitation,
+    isShared,
+    you,
+  } = usePlanner();
+  const [joining, setJoining] = useState(false);
+  if (groupInvite)
+    return (
+      <Dialog title="Join a study group" onClose={closeInvitation}>
+        <p>Join as {you.name}. Your availability and votes will be shared with this group.</p>
+        {isShared ? (
+          <button
+            className="btn"
+            disabled={joining}
+            onClick={async () => {
+              setJoining(true);
+              try {
+                await joinSharedInvitation();
+              } finally {
+                setJoining(false);
+              }
+            }}
+          >
+            {joining ? 'Joining…' : 'Join group'}
+          </button>
+        ) : (
+          <a className="btn" href="#/signin">
+            Sign in to join
+          </a>
+        )}
+      </Dialog>
+    );
   if (!invitation) return null;
+  if (isShared)
+    return (
+      <Dialog title="Demo invitation" onClose={closeInvitation}>
+        <p>This older link contains a demo copy. Ask your friend for a live group invitation.</p>
+      </Dialog>
+    );
   const { people } = invitation;
   return (
     <Dialog title="You’re invited" onClose={closeInvitation}>
@@ -28,3 +69,4 @@ export function InvitationDialog() {
     </Dialog>
   );
 }
+import { useState } from 'react';
