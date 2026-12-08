@@ -478,14 +478,3 @@
     left: max(5vw, 140px);
   }
 }
-
-/* The footer's logo sits beside the clementine, so no empty space is needed under it. */
-.landing footer {
-  padding-left: max(5vw, 140px);
-}
-
-@media (max-width: 600px) {
-  .landing footer {
-    padding-left: 96px;
-  }
-}

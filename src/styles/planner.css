@@ -149,3 +149,19 @@ main {
     font-size: 16px;
   }
 }
+
+/* The footer on signed in pages. It sits at the bottom, with room for the clementine in
+   either corner. */
+.app > footer {
+  margin-top: auto;
+  padding-inline: max(5vw, 140px);
+  font-size: clamp(15px, 1.35vw, 19px);
+}
+
+@media (max-width: 600px) {
+  .app > footer {
+    justify-content: center;
+    padding-inline: 84px;
+    text-align: center;
+  }
+}
