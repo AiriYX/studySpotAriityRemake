@@ -153,7 +153,8 @@ function usePlannerState() {
   // Signing in
 
   function continueAfterSignIn() {
-    if (parseRoute(location.hash).page !== 'profile') goTo('when');
+    if (parseRoute(location.hash).page !== 'profile')
+      goTo(groupInvite || invitation ? 'when' : 'home');
   }
 
   /** A blank name keeps the name already in the plan, which is "You" at first. */
