@@ -320,91 +320,6 @@ footer {
   color: #d7520a;
 }
 
-.soon {
-  width: min(1180px, 100%);
-  margin: 0 auto;
-  padding: clamp(56px, 8vw, 112px) 20px clamp(24px, 3vw, 40px);
-}
-
-.soon-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 32px;
-}
-
-.soon-head .plain {
-  min-height: 44px;
-  margin-left: 0;
-  background: var(--blue);
-}
-
-.soon-head .plain:hover {
-  background: var(--mid);
-}
-
-.soon h2 {
-  font-size: clamp(30px, 4vw, 50px);
-  letter-spacing: -0.04em;
-  line-height: 1.1;
-}
-
-.soon small {
-  padding: 4px 14px;
-  border-radius: 16px;
-  background: var(--blue);
-  font-size: 14px;
-}
-
-.soon ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 24px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.soon li {
-  position: relative;
-  padding: 28px;
-  border-radius: 28px;
-  background: #e6f2fa;
-}
-
-.soon li span,
-.soon li b {
-  display: block;
-}
-
-.soon li b {
-  margin: 2px 0 18px;
-  font-size: clamp(28px, 3vw, 40px);
-  letter-spacing: -0.04em;
-  line-height: 1.15;
-}
-
-.soon .what {
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.soon .what + .what {
-  font-weight: 400;
-}
-
-.soon .study {
-  background: #ffd08f;
-}
-
-.soon li .pal {
-  position: absolute;
-  right: 22px;
-  top: 22px;
-  width: 58px;
-}
-
 @media (max-width: 740px) {
   .navlink {
     display: none;
@@ -423,19 +338,6 @@ footer {
   .how {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .soon ul {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-  }
-
-  .soon li {
-    padding: 20px 22px;
-  }
-
-  .soon li b {
-    margin-bottom: 8px;
-  }
 }
 
 /* Bigger, easier to read text on the home page. The headline keeps its own size. */
@@ -448,7 +350,6 @@ footer {
 }
 
 .landing .how small,
-.landing .soon small,
 .landing .live,
 .landing footer {
   font-size: 0.9em;

@@ -1,86 +1,572 @@
-.home-page {
-  font-size: clamp(17px, 1.5vw, 21px);
+/* The signed-in home page: a welcome under the live sky, your week on the tablecloth, then due
+   dates beside the focus card. */
+
+.home-top {
+  position: relative;
 }
 
-.home-main {
-  padding-top: 32px;
-  padding-bottom: 56px;
+/* Kept off the header and the words. */
+.home-top > .stars {
+  inset: 84px 0 0 52%;
+  mask-image: none;
+}
+
+.home-top header {
+  position: relative;
+  z-index: 4;
+}
+
+.home-top header nav a {
+  padding-left: 16px;
 }
 
 .home-welcome {
+  --side: max(20px, (100vw - 1140px) / 2);
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 32px;
-  padding: clamp(28px, 4vw, 48px);
-  border-radius: 28px;
-  background: var(--blue);
+  min-height: 380px;
+  padding: 20px var(--side) 96px;
+  overflow: clip;
 }
 
-.home-welcome > div {
+/* Only as wide as the words, so the buddies beside it can still be clicked. */
+.home-hello {
+  position: relative;
+  z-index: 2;
   display: grid;
-  gap: 16px;
+  gap: 12px;
+  width: min(560px, 50%);
 }
 
-.home-eyebrow {
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.home-welcome h1 {
-  font-size: clamp(32px, 4.5vw, 54px);
+.home-hello h1 {
+  font-size: clamp(30px, 3.4vw, 44px);
   overflow-wrap: anywhere;
 }
 
-.home-welcome p {
-  max-width: 38em;
+.home-hello p {
+  font-size: 18px;
 }
 
-.home-welcome .row {
+.home-hello .btn {
+  justify-self: start;
   margin-top: 8px;
 }
 
-.home-welcome .pale {
+.weather-now {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 16px 4px 12px;
+  border-radius: 18px;
+  background: #ffffff99;
+}
+
+.home-hello .weather-now {
+  font-size: 15px;
+}
+
+.night .weather-now {
+  background: #ffffff24;
+}
+
+.night .weather-now svg {
+  color: inherit;
+}
+
+.home-welcome > .table {
+  position: absolute;
+  inset: auto 0 0;
+}
+
+.home-welcome .stage {
+  width: min(480px, 44%);
+  margin: 0 var(--side) 0 auto;
+}
+
+/* Faded behind the words so they stay easy to read. */
+.home-welcome .campus {
+  mask-image: linear-gradient(90deg, #0003 42%, #000 60%);
+}
+
+/* Your week. The green carries on from the table the buddies sit at, down to a scalloped hem. */
+
+.week-table {
+  --hem: 14px;
+  position: relative; /* with the margin, hides a hairline gap under the table */
+  margin-top: -1px;
+  padding: 8px 20px calc(36px + var(--hem));
+  background: var(--green);
+  color: var(--ivory);
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--hem) + 1px) no-repeat,
+    radial-gradient(circle at 50% 0, #000 var(--hem), #0000 calc(var(--hem) + 0.5px)) bottom /
+      calc(var(--hem) * 2) var(--hem) repeat-x;
+}
+
+.week-table :focus-visible {
+  outline-color: var(--ivory);
+}
+
+.week-inner {
+  width: min(1140px, 100%);
+  margin: 0 auto;
+}
+
+.week-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 24px;
+  margin-bottom: 16px;
+}
+
+.week-head h2 {
+  font-size: 24px;
+}
+
+.week-buttons {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.week-buttons .plain {
+  min-height: 44px;
+  margin-left: 0;
+  background: var(--blue);
+  color: var(--green);
+}
+
+.week-buttons .plain:hover {
+  background: var(--mid);
+}
+
+.week-table ol {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.day-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 176px;
+  padding: 6px;
+  border-radius: 20px;
   background: var(--ivory);
+  color: var(--green);
 }
 
-.home-welcome > .pal {
-  width: clamp(100px, 14vw, 170px);
+.day-card.today {
+  background: var(--blue);
 }
 
-.home-main .soon,
-.home-main .due {
+.day-forecast {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 0 8px;
+  font-size: 15px;
+}
+
+.day-forecast svg {
+  flex: none;
+  width: 26px;
+  fill: none;
+  stroke-linecap: round;
+}
+
+/* Raindrops and snowflakes. */
+.day-forecast path + path {
+  stroke: var(--green);
+  stroke-width: 5;
+}
+
+.day-forecast small {
+  margin-left: auto;
+  font-size: 13px;
+}
+
+.day-name {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 6px 8px 0;
+}
+
+.day-name b {
+  font-size: 20px;
+}
+
+.day-chips {
+  display: grid;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.day-chips small {
+  padding-left: 8px;
+}
+
+.chip {
+  padding: 6px 9px;
+  border-radius: 12px;
+  background: var(--blue);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.chip > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.today .chip {
+  background: #fff;
+}
+
+.day-card .chip.study {
+  background: var(--orange);
+  color: var(--deep);
+}
+
+.day-card .chip.mood-today {
+  background: #ffd08f;
+}
+
+.day-card .chip.mood-soon {
+  background: #ffe58a;
+}
+
+.day-card .chip.mood-later {
+  background: #d8ebb0;
+}
+
+.forecast-note {
+  margin-top: 12px;
+  font-size: 13px;
+  text-align: right;
+}
+
+.home-main {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 24px;
+  padding-top: 32px;
+  padding-bottom: 40px;
+}
+
+.due {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 28px;
+  border-radius: 28px;
+  background: #f7f0dc;
+  scroll-margin-top: 20px;
+}
+
+.due h2,
+.focus-card h2 {
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+
+.due ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The way into the focus room */
+
+.focus-card {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 28px;
+  border-radius: 28px;
+  background: var(--mid);
+  text-align: center;
+  text-decoration: none;
+}
+
+.focus-card .slice {
+  width: 124px;
+  margin-bottom: 8px;
+  transition: rotate 0.5s;
+}
+
+.focus-card:hover .slice {
+  rotate: 72deg;
+}
+
+.focus-card .btn {
+  margin-top: 10px;
+}
+
+/* Due dates: small taped sticky notes. The last one is blank, for adding another. */
+
+.due ul {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+  align-content: start;
+  gap: 24px 16px;
+  padding-top: 6px;
+}
+
+.due li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 204px;
+  padding: 18px 10px 14px;
+  border-radius: 8px;
+  box-shadow: 0 6px 12px #174b4c1f;
+  text-align: center;
+  rotate: -1deg;
+}
+
+.due li:nth-child(even) {
+  rotate: 1deg;
+}
+
+/* The strip of tape. */
+.due li:not(.due-add)::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: 34%;
+  width: 32%;
+  height: 20px;
+  background: #cfe6f5e6;
+}
+
+.due li.mood-today {
+  background: #ffd08f;
+}
+
+.due li.mood-soon {
+  background: #ffe58a;
+}
+
+.due li.mood-later {
+  background: #d8ebb0;
+}
+
+.due li .due-fruit {
+  width: 76px;
+  height: 76px;
+}
+
+.due-left {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.due-name {
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.due-when {
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 13px;
+}
+
+.due-when span {
+  display: block;
+}
+
+.due-remove {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+
+.due-remove:hover {
+  background: #174b4c1f;
+}
+
+.due li.due-add {
+  grid-column: 1 / -1;
+  min-height: 56px;
+  padding: 0;
+  box-shadow: none;
+  rotate: none;
+}
+
+.due ul:has(.due-add:only-child) {
+  align-content: stretch;
+  padding-top: 0;
+}
+
+.due li.due-add:only-child {
+  min-height: 180px;
+}
+
+.due-add button {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
   width: 100%;
-  padding-inline: 0;
+  padding: 12px;
+  border: 1.5px dashed #174b4c80;
+  border-radius: 20px;
+  transition: background 0.15s;
 }
 
-.home-main .soon {
-  padding-top: clamp(36px, 5vw, 64px);
+.due-add:only-child button {
+  flex-direction: column;
+  gap: 6px;
 }
 
-.home-main .soon small {
-  font-size: 0.9em;
+.due-add button:hover {
+  background: #fffbef;
+}
+
+.due-add span {
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.due-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+
+/* Fills whatever is left of the screen, and is always tall enough for the floating clementine. */
+.home-page footer {
+  flex: 1 0 auto;
+  align-content: end;
+  min-height: 148px;
+  padding-bottom: 52px;
+}
+
+/* Not enough room for seven columns, so each day becomes a row. */
+@media (max-width: 900px) {
+  .home-main,
+  .week-table ol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .week-table ol {
+    gap: 8px;
+  }
+
+  .day-card {
+    display: grid;
+    grid-template-columns: 56px 100px minmax(0, 1fr);
+    align-items: center;
+    min-height: 60px;
+  }
+
+  .day-chips {
+    margin-top: 0;
+  }
+
+  .day-name {
+    display: grid;
+    justify-content: center;
+    justify-items: center;
+    padding: 0;
+    line-height: 1.2;
+  }
 }
 
 @media (max-width: 740px) {
-  .home-main {
-    padding-top: 20px;
+  .home-top header nav a {
+    justify-content: center;
+    gap: 6px;
+    padding-inline: 12px;
+    font-size: 14px;
+    white-space: nowrap;
   }
 
   .home-welcome {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
+    padding: 16px 18px 0;
   }
 
-  .home-welcome > .pal {
-    grid-row: 1;
-    width: 100px;
+  .home-top > .stars {
+    display: none;
   }
 
-  .home-page header nav a {
-    justify-content: center;
-    gap: 6px;
-    padding-inline: 8px;
-    font-size: 14px;
+  .home-hello {
+    width: 100%;
   }
+
+  .home-welcome .campus {
+    mask-image: none;
+  }
+
+  .home-hello p {
+    font-size: 16px;
+  }
+
+  .home-welcome > .table {
+    position: relative;
+    width: auto;
+    margin: 64px -18px 0;
+  }
+
+  .home-welcome .stage {
+    width: min(360px, 100%);
+    margin-inline: auto;
+  }
+
+  .home-main {
+    padding-top: 16px;
+  }
+
+  .due,
+  .focus-card {
+    padding: 20px;
+    border-radius: 24px;
+  }
+
+  .due ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .home-top header nav svg {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .home-page footer {
+    padding-bottom: 22px;
+  }
+}
+
+.forecast-note small {
+  font-size: inherit;
 }

@@ -1,5 +1,5 @@
 import { ArrowLeft, Check, Dices } from 'lucide-react';
-import type { Spot } from '../../lib/types';
+import type { Plan, Spot } from '../../lib/types';
 import { countVotes, rankSpots, spotsInFirstPlace } from '../../lib/votes';
 import { usePlanner } from '../../state/PlannerContext';
 import { useSession } from '../../state/useSession';
@@ -23,7 +23,7 @@ export function VoteResults() {
   return (
     <main className="tally">
       <h1>{headline(leaders, winner)}</h1>
-      <p>{nextStep(leaders, hasTime ? sessionText : null)}</p>
+      <p>{nextStep(plan, leaders, hasTime ? sessionText : null)}</p>
       {leaders.length > 0 && (
         <ol>
           {spotsWithVotes.map(spot => (
@@ -78,7 +78,8 @@ function headline(leaders: Spot[], winner: Spot | undefined) {
   return leaders.length > 1 ? `${winner.name} breaks the tie` : `${winner.name} is in the lead`;
 }
 
-function nextStep(leaders: Spot[], sessionText: string | null) {
+function nextStep(plan: Plan, leaders: Spot[], sessionText: string | null) {
+  if (!plan.spots.length) return 'Go back and type in a place you’d like to study.';
   if (!leaders.length) return 'Go back and tap a heart on the places you like.';
   if (leaders.length > 1) return 'Tap one of the tied places, or leave it to luck.';
   if (!sessionText) return 'Mark when you’re free, then you can make it final.';

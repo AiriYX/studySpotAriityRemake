@@ -111,37 +111,37 @@ main {
 
 /* A bigger header on the When, Where and Decide pages, once there is room for it. */
 @media (min-width: 1100px) {
-  .app:not(.profile-page) > header {
+  .app:not(.profile-page) header {
     padding-block: 16px;
   }
 
-  .app:not(.profile-page) > header .brand {
+  .app:not(.profile-page) header .brand {
     font-size: 28px;
   }
 
-  .app:not(.profile-page) > header .brand svg {
+  .app:not(.profile-page) header .brand svg {
     width: 46px;
   }
 
-  .app:not(.profile-page) > header nav a {
+  .app:not(.profile-page) header nav a {
     min-height: 52px;
     padding: 0 22px 0 10px;
     border-radius: 26px;
     font-size: 19px;
   }
 
-  .app:not(.profile-page) > header nav i {
+  .app:not(.profile-page) header nav i {
     width: 34px;
     height: 34px;
     border-radius: 17px;
     font-size: 16px;
   }
 
-  .app:not(.profile-page) > header .profile-trigger {
+  .app:not(.profile-page) header .profile-trigger {
     font-size: 19px;
   }
 
-  .app:not(.profile-page) > header .profile-trigger .pal {
+  .app:not(.profile-page) header .profile-trigger .pal {
     width: 42px;
   }
 

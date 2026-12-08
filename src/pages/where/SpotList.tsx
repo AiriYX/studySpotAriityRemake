@@ -13,6 +13,14 @@ type ListProps = { session: Session; selected?: Spot; me: LatLng | null };
 
 export function SpotList({ session, selected, me }: ListProps) {
   const { plan } = usePlanner();
+  if (!plan.spots.length) {
+    return (
+      <div className="no-spots">
+        <b>No places yet</b>
+        <p>Type one above to start your list. Everything you add stays here to vote on.</p>
+      </div>
+    );
+  }
   return (
     <ul className="spots">
       {plan.spots.map(spot => (
