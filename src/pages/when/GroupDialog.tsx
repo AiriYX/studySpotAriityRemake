@@ -4,6 +4,7 @@ import { Buddy } from '../../components/buddies/Buddy';
 import { Dialog } from '../../components/Dialog';
 import { MAX_PEOPLE } from '../../lib/config';
 import { usePlanner } from '../../state/PlannerContext';
+import { profileLink } from '../../state/useRoute';
 
 /** Rename, add or remove people, and copy the invite link. */
 export function GroupDialog({ onClose }: { onClose: () => void }) {
@@ -26,6 +27,7 @@ function SharedGroupDialog({ onClose }: { onClose: () => void }) {
     resetInvitation,
     renameGroup,
     say,
+    buddyNumber,
   } = usePlanner();
   const [pending, setPending] = useState(false);
 
@@ -61,7 +63,7 @@ function SharedGroupDialog({ onClose }: { onClose: () => void }) {
           </option>
         ))}
       </select>
-      <p>Everyone edits their own hours and votes. Invite friends with the link below.</p>
+      <p>Everyone edits their own hours and votes. Select an orange to view their profile.</p>
       <form onSubmit={save} aria-busy={pending}>
         {isGroupOwner && (
           <label>
@@ -75,9 +77,11 @@ function SharedGroupDialog({ onClose }: { onClose: () => void }) {
             />
           </label>
         )}
-        {plan.people.map((person, i) => (
+        {plan.people.map(person => (
           <div className="person" key={person.id}>
-            <Buddy number={i} />
+            <a href={profileLink(person.id)} aria-label={`View ${person.name}'s profile`}>
+              <Buddy number={buddyNumber(person)} />
+            </a>
             <input
               name={person.id === you.id ? 'name' : undefined}
               aria-label={`Name of ${person.name}`}
@@ -145,7 +149,8 @@ function SharedGroupDialog({ onClose }: { onClose: () => void }) {
 }
 
 function DemoGroupDialog({ onClose }: { onClose: () => void }) {
-  const { plan, you, saveGroup, removePerson, startOver, copyInvitation } = usePlanner();
+  const { plan, you, saveGroup, removePerson, startOver, copyInvitation, buddyNumber } =
+    usePlanner();
   const newPersonInput = useRef<HTMLInputElement>(null);
   const { people } = plan;
 
@@ -163,9 +168,11 @@ function DemoGroupDialog({ onClose }: { onClose: () => void }) {
   return (
     <Dialog title="Your group" onClose={onClose}>
       <form onSubmit={save}>
-        {people.map((person, i) => (
+        {people.map(person => (
           <div className="person" key={person.id}>
-            <Buddy number={i} />
+            <a href={profileLink(person.id)} aria-label={`View ${person.name}'s profile`}>
+              <Buddy number={buddyNumber(person)} />
+            </a>
             <input
               id={`p-${person.id}`}
               name={person.id}
