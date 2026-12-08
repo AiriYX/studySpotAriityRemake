@@ -46,7 +46,9 @@ Run `npm run format` to tidy the code and `npm run build` to check it.
 - **Focus room:** study timer with sounds generated in the browser (`src/pages/focus`, `src/lib/sound.ts`). Each person runs their own timer.
 - **Invite picture:** a PNG drawn in the browser (`src/pages/decide/drawInvite.tsx`).
 - **Schedule import:** reads `.ics` files and text-based PDFs in the browser (`src/lib/schedule`); nothing is uploaded. Scanned PDFs are not supported.
-- **Place search:** Photon by Komoot. The text typed in "Suggest a place" is sent there.
+- **Your location:** the Where page asks the browser for it, shows you as a blue dot and measures walking times from you. It is never saved or shared with the group. Without permission everything is based on City College.
+- **Place search:** Photon by Komoot. It gets the text you type and your location rounded to about 100 m.
+- **Gemini's pick:** finds real cafés and libraries near you with Photon, then Gemini chooses one for your time, weather and group size. Needs `GEMINI_API_KEY` in `.env.local`. Gemini gets only place names, walking times and session details. The key stays in the Vite server (`server/geminiPick.js`), so a static host such as GitHub Pages can't run this; move that file's logic to a server function, such as a Supabase Edge Function, before deploying.
 - **Accounts and shared groups:** Supabase email/password sign-up and sign-in when configured. Availability, votes, added spots, group membership, and confirmed sessions persist in PostgreSQL.
 - **Invitations and live sync:** signed-in users share one group through a private invitation link. Changes sync between members. In guest mode, data stays in browser storage and invitations carry a separate snapshot.
 
@@ -54,4 +56,4 @@ Run `npm run format` to tidy the code and `npm run build` to check it.
 
 - **Google sign-in is not connected.** Authentication currently uses Supabase email/password.
 - **Seat numbers are sample estimates** (`src/lib/seats.ts`). Google's Places API has no popular-times field, so this needs another source.
-- Opening hours are not checked. Walking times and weather are for City College (`CAMPUS` in `src/lib/config.ts`).
+- Opening hours are not checked. Weather is for City College (`CAMPUS` in `src/lib/config.ts`).
