@@ -1,7 +1,6 @@
 import { HOURS, LAST_HOUR } from './config';
 import { isPast, slotKey } from './dates';
-import { seatsTaken } from './seats';
-import type { Plan, Session, Spot, StartTime } from './types';
+import type { Plan, Session, StartTime } from './types';
 import { sessionWeather, type Forecast } from './weather';
 
 /** People who are free for the whole session. */
@@ -15,26 +14,27 @@ export const everyoneIsFree = (plan: Plan, time: StartTime) =>
 
 export type BestTime = StartTime & { freeCount: number; isWet: boolean };
 
-/** Ranks start times by most people free, then dry weather, then open seats. No overlaps. */
+export const byStart = (a: StartTime, b: StartTime) =>
+  a.day.localeCompare(b.day) || a.hour - b.hour;
+
+/** Times that suit the most people, earliest first. No overlaps, and none where nobody is free. */
 export function findBestTimes(
   plan: Plan,
   days: string[],
   len: number,
   forecast: Forecast | null,
-  favoriteSpot: Spot | undefined,
 ): BestTime[] {
   const openHours = HOURS.filter(hour => hour + len <= LAST_HOUR);
   const ranked = days
     .flatMap(day => openHours.filter(hour => !isPast(day, hour)).map(hour => ({ day, hour, len })))
-    .map(session => {
-      const freeCount = whoIsFree(plan, session).length;
-      const isWet = !!sessionWeather(forecast, session)?.wet;
-      const crowding = favoriteSpot ? seatsTaken(favoriteSpot, session) / 5 : 0;
-      const score = freeCount * 100 - (isWet ? 40 : 0) - crowding;
-      return { day: session.day, hour: session.hour, freeCount, isWet, score };
-    })
+    .map(session => ({
+      day: session.day,
+      hour: session.hour,
+      freeCount: whoIsFree(plan, session).length,
+      isWet: !!sessionWeather(forecast, session)?.wet,
+    }))
     .filter(time => time.freeCount > 0)
-    .sort((a, b) => b.score - a.score);
+    .sort((a, b) => b.freeCount - a.freeCount || byStart(a, b));
 
   const best: BestTime[] = [];
   for (const time of ranked) {
@@ -45,3 +45,7 @@ export function findBestTimes(
   }
   return best;
 }
+
+/** What to pick for people: the earliest top time, skipping rain if another suits as many. */
+export const suggestTime = (bestTimes: BestTime[]): BestTime | undefined =>
+  bestTimes.find(time => !time.isWet && time.freeCount === bestTimes[0].freeCount) ?? bestTimes[0];

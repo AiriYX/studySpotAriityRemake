@@ -18,14 +18,18 @@ export const newPlan = (you: Person = { id: 'me', name: 'You' }): Plan => ({
   votes: {},
 });
 
-// Older versions started everyone in a made-up group with these friends.
+// Older versions started everyone as "kim", in a made-up group with sample hours and these friends.
+const OLD_EXAMPLE_YOU = 'kim';
 const OLD_EXAMPLE_FRIENDS: Person[] = [
   { id: 'jun', name: 'Jun' },
   { id: 'mina', name: 'Mina' },
   { id: 'ari', name: 'Ari' },
 ];
 
-export const hasOldExampleFriends = (plan: Plan) =>
-  plan.people.some(person =>
-    OLD_EXAMPLE_FRIENDS.some(friend => friend.id === person.id && friend.name === person.name),
+/** True even if the made-up friends were removed, since the sample hours stayed behind. */
+export const isOldExample = (plan: Plan) =>
+  plan.people.some(
+    person =>
+      person.id === OLD_EXAMPLE_YOU ||
+      OLD_EXAMPLE_FRIENDS.some(friend => friend.id === person.id && friend.name === person.name),
   );
