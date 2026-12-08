@@ -3,10 +3,10 @@ import { askForDueWall } from '../lib/due';
 import { usePlanner } from '../state/PlannerContext';
 import { DueRow } from './DueRow';
 
-type Props = { id: string; isHome: boolean; onClose: () => void };
+type Props = { id: string; place: string; isHome: boolean; onClose: () => void };
 
 /** Upcoming due dates, soonest first, in a list that scrolls. */
-export function DuePopout({ id, isHome, onClose }: Props) {
+export function DuePopout({ id, place, isHome, onClose }: Props) {
   const { due } = usePlanner();
   const hasDates = due.upcoming.length > 0;
 
@@ -17,7 +17,7 @@ export function DuePopout({ id, isHome, onClose }: Props) {
   }
 
   return (
-    <section className="due-popout" id={id} aria-label="Due dates">
+    <section className={`due-popout ${place}`} id={id} aria-label="Due dates">
       <div className="due-popout-head">
         <h2>Due soon</h2>
         <button className="icon" aria-label="Close due dates" onClick={onClose}>
