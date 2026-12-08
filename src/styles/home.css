@@ -316,15 +316,30 @@
   margin-top: 10px;
 }
 
-/* Due dates: small taped sticky notes. The last one is blank, for adding another. */
+/* Due dates: small taped sticky notes. Two rows show, and the rest scroll. */
 
+/* The height is two rows plus a peek of the third. The padding leaves room for the tape,
+   tilt, shadow and hop, which would otherwise be cut off. */
 .due ul {
   display: grid;
-  flex: 1;
   grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+  grid-auto-rows: 228px;
   align-content: start;
   gap: 24px 16px;
-  padding-top: 6px;
+  max-height: 536px;
+  margin: 0 -8px;
+  padding: 22px 8px 10px;
+  overflow: hidden auto;
+}
+
+/* Keeps the scrollbar visible, so it's clear there are more notes. */
+.due ul::-webkit-scrollbar {
+  width: 8px;
+}
+
+.due ul::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background: #174b4c80;
 }
 
 .due li {
@@ -332,7 +347,6 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-height: 204px;
   padding: 18px 10px 14px;
   border-radius: 8px;
   box-shadow: 0 6px 12px #174b4c1f;
@@ -345,7 +359,7 @@
 }
 
 /* The strip of tape. */
-.due li:not(.due-add)::before {
+.due li::before {
   content: '';
   position: absolute;
   top: -9px;
@@ -416,10 +430,15 @@
   line-height: 1.2;
 }
 
+/* Long names stop at two lines, so every note is the same height. */
 .due-name {
+  display: -webkit-box;
+  overflow: hidden;
   font-weight: 600;
   line-height: 1.3;
   overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .due-when {
@@ -447,20 +466,14 @@
   background: #174b4c1f;
 }
 
-.due li.due-add {
-  grid-column: 1 / -1;
+.due-add {
+  display: flex;
   min-height: 56px;
-  padding: 0;
-  box-shadow: none;
-  rotate: none;
 }
 
-.due ul:has(.due-add:only-child) {
-  align-content: stretch;
-  padding-top: 0;
-}
-
-.due li.due-add:only-child {
+/* With nothing due yet, the button fills the card. */
+.due-add.empty {
+  flex: 1;
   min-height: 180px;
 }
 
@@ -477,7 +490,7 @@
   transition: background 0.15s;
 }
 
-.due-add:only-child button {
+.due-add.empty button {
   flex-direction: column;
   gap: 6px;
 }
