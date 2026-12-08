@@ -1,3 +1,5 @@
+import { readJson, writeJson } from './storage';
+
 /** Study sounds made on the spot with Web Audio, so there are no files to download. */
 export const SOUNDS = ['Off', 'Rain', 'Waves', 'Hush'] as const;
 export type Sound = (typeof SOUNDS)[number];
@@ -5,6 +7,7 @@ export type Sound = (typeof SOUNDS)[number];
 const LOOP_SECONDS = 6;
 const FADE_SAMPLES = 4000;
 const VOLUME = 0.45;
+const VOLUME_KEY = 'studyspot-sound-volume';
 
 const FILTERS: Record<Exclude<Sound, 'Off'>, { type: BiquadFilterType; frequency: number }> = {
   Rain: { type: 'bandpass', frequency: 2400 },
@@ -13,11 +16,34 @@ const FILTERS: Record<Exclude<Sound, 'Off'>, { type: BiquadFilterType; frequency
 };
 
 let context: AudioContext | null = null;
+/** Every background sound passes through this, so one control sets the volume for all. */
+let master: GainNode | null = null;
+let level = savedVolume();
 let stopCurrent: (() => void) | null = null;
+
+function savedVolume() {
+  const saved = readJson<number>(localStorage, VOLUME_KEY);
+  return typeof saved === 'number' && saved >= 0 && saved <= 1 ? saved : 1;
+}
+
+/** The background sound volume, from 0 (silent) to 1 (full). */
+export const getSoundVolume = () => level;
+
+/** Sets the background sound volume, and remembers it. The chime isn't affected. */
+export function setSoundVolume(next: number) {
+  level = Math.min(1, Math.max(0, next));
+  writeJson(localStorage, VOLUME_KEY, level);
+  if (context && master) master.gain.setTargetAtTime(level, context.currentTime, 0.03);
+}
 
 /** Browsers only allow sound after a click, so call this from one. */
 export function unlockAudio() {
   context ??= new AudioContext();
+  if (!master) {
+    master = context.createGain();
+    master.gain.value = level;
+    master.connect(context.destination);
+  }
   void context.resume();
   return context;
 }
@@ -28,6 +54,7 @@ export function playSound(sound: Sound) {
   if (sound === 'Off') return;
 
   const audio = unlockAudio();
+  const output: AudioNode = master ?? audio.destination;
   const noise = audio.createBufferSource();
   noise.buffer = makeNoise(audio, sound);
   noise.loop = true;
@@ -45,7 +72,7 @@ export function playSound(sound: Sound) {
   volume.gain.setValueAtTime(0, audio.currentTime);
   volume.gain.linearRampToValueAtTime(VOLUME, audio.currentTime + 1.2);
 
-  noise.connect(filter).connect(swell).connect(volume).connect(audio.destination);
+  noise.connect(filter).connect(swell).connect(volume).connect(output);
   noise.start();
 
   stopCurrent = () => {
