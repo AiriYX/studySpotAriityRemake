@@ -1,4 +1,4 @@
-import { ChevronDown, LogOut, UserRound } from 'lucide-react';
+import { ChevronDown, House, LogOut, UserRound } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { usePlanner } from '../state/PlannerContext';
 import { profileLink } from '../state/useRoute';
@@ -52,6 +52,9 @@ export function ProfileMenu() {
       </button>
       {open && (
         <div className="profile-dropdown" id="profile-dropdown">
+          <a href="#/home" onClick={() => setOpen(false)}>
+            <House size={18} aria-hidden="true" /> Home
+          </a>
           <a href={profileLink(you.id)} onClick={() => setOpen(false)}>
             <UserRound size={18} aria-hidden="true" /> My profile
           </a>

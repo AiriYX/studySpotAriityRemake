@@ -1,0 +1,86 @@
+.home-page {
+  font-size: clamp(17px, 1.5vw, 21px);
+}
+
+.home-main {
+  padding-top: 32px;
+  padding-bottom: 112px;
+}
+
+.home-welcome {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 32px;
+  padding: clamp(28px, 4vw, 48px);
+  border-radius: 28px;
+  background: var(--blue);
+}
+
+.home-welcome > div {
+  display: grid;
+  gap: 16px;
+}
+
+.home-eyebrow {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.home-welcome h1 {
+  font-size: clamp(32px, 4.5vw, 54px);
+  overflow-wrap: anywhere;
+}
+
+.home-welcome p {
+  max-width: 38em;
+}
+
+.home-welcome .row {
+  margin-top: 8px;
+}
+
+.home-welcome .pale {
+  background: var(--ivory);
+}
+
+.home-welcome > .pal {
+  width: clamp(100px, 14vw, 170px);
+}
+
+.home-main .soon,
+.home-main .due {
+  width: 100%;
+  padding-inline: 0;
+}
+
+.home-main .soon {
+  padding-top: clamp(36px, 5vw, 64px);
+}
+
+.home-main .soon small {
+  font-size: 0.9em;
+}
+
+@media (max-width: 740px) {
+  .home-main {
+    padding-top: 20px;
+  }
+
+  .home-welcome {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .home-welcome > .pal {
+    grid-row: 1;
+    width: 100px;
+  }
+
+  .home-page header nav a {
+    justify-content: center;
+    gap: 6px;
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+}

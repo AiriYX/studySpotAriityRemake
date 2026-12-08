@@ -53,6 +53,14 @@ export function CalendarGrid({ days, session }: { days: string[]; session: Sessi
           isActorFree={row => isActorFree({ column, row })}
         />
       ))}
+      {HOURS.map((hour, row) => (
+        <div
+          key={hour}
+          className="hour-line"
+          aria-hidden="true"
+          style={{ gridColumn: '2 / -1', gridRow: gridRow(row) }}
+        />
+      ))}
       {days.map((day, column) => (
         <Fragment key={day}>
           {HOURS.map((hour, row) => (
