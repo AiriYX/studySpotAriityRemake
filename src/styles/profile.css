@@ -1,0 +1,258 @@
+.profile-menu {
+  position: relative;
+  justify-self: end;
+  z-index: 10;
+}
+
+.person > a {
+  display: inline-flex;
+  flex: none;
+  border-radius: 50%;
+}
+
+.profile-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 24px;
+}
+
+.profile-trigger:hover,
+.profile-trigger[aria-expanded='true'] {
+  background: var(--blue);
+}
+
+.profile-trigger .pal {
+  width: 36px;
+  flex: none;
+}
+
+.profile-trigger span {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 200px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--ivory);
+  color: var(--green);
+  box-shadow: 0 12px 32px #103a3b20;
+}
+
+.profile-dropdown a,
+.profile-dropdown button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px;
+  border-radius: 16px;
+  text-decoration: none;
+  text-align: left;
+}
+
+.profile-dropdown a:hover,
+.profile-dropdown button:hover {
+  background: var(--blue);
+}
+
+header.profile-header {
+  grid-template-columns: 1fr auto;
+}
+
+.profile-main {
+  width: min(940px, 100%);
+  padding-top: 40px;
+}
+
+.profile-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 32px;
+}
+
+.profile-main .title {
+  margin-bottom: 8px;
+}
+
+.profile-card {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  margin-top: 28px;
+  border-radius: 28px;
+  overflow: hidden;
+  background: #e6f2fa;
+}
+
+.profile-preview {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 16px;
+  padding: 36px 24px;
+  background: var(--mid);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.profile-preview > .pal {
+  width: min(200px, 100%);
+}
+
+.profile-fields {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 32px;
+}
+
+.profile-bio {
+  white-space: pre-wrap;
+}
+
+.profile-fields textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--ivory);
+  color: var(--green);
+  font: inherit;
+  resize: vertical;
+}
+
+.profile-section {
+  display: grid;
+  gap: 16px;
+  margin-top: 28px;
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+}
+
+.password-fields {
+  display: grid;
+  gap: 14px;
+  max-width: 460px;
+}
+
+.study-partners {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.study-partners li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.study-partners .pal {
+  width: 48px;
+  flex: none;
+}
+
+.study-partners span {
+  overflow-wrap: anywhere;
+}
+
+.study-partners strong {
+  margin-left: auto;
+  flex: none;
+  font-size: 14px;
+}
+
+.profile-fields fieldset {
+  min-width: 0;
+  border: 0;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.profile-fields legend {
+  margin-bottom: 14px;
+}
+
+.avatar-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.avatar-option {
+  position: relative;
+  cursor: pointer;
+}
+
+.avatar-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.avatar-option > span {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 14px 8px;
+  border: 2px solid transparent;
+  border-radius: 20px;
+  background: var(--ivory);
+}
+
+.avatar-option input:checked + span {
+  border-color: var(--green);
+  background: #ffd08f;
+}
+
+.avatar-option input:focus-visible + span {
+  outline: 3px solid var(--green);
+  outline-offset: 3px;
+}
+
+.avatar-option .pal {
+  width: 72px;
+}
+
+.avatar-option b {
+  font-size: 14px;
+}
+
+@media (max-width: 740px) {
+  .profile-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profile-preview > .pal {
+    width: 120px;
+  }
+
+  .profile-fields {
+    padding: 24px;
+  }
+
+  .profile-section {
+    padding: 24px;
+  }
+
+  .profile-trigger span {
+    max-width: 90px;
+  }
+}
