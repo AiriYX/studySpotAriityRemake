@@ -26,7 +26,7 @@ export function PlannerLayout({ step, skyHour, children }: Props) {
         </p>
       )}
       {!isShared && (
-        <p className="sync-notice">
+        <p className="sync-notice guest-notice">
           Guest demo — changes stay in this browser.{' '}
           <a href="#/signin">Sign in for shared groups.</a>
         </p>

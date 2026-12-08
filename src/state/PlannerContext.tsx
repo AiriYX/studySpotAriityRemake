@@ -1,54 +1,30 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import * as account from '../lib/account';
 import { everyoneIsFree } from '../lib/bestTimes';
 import { isAvatar } from '../lib/avatars';
 import { hourText, parseSlot, weekdayText } from '../lib/dates';
-import { newPlan } from '../lib/newPlan';
+import { newPlan, withoutStarterSpots } from '../lib/newPlan';
 import { isSamePlace, type Place } from '../lib/places';
 import * as changes from '../lib/planChanges';
-import {
-  clearGroupInvite,
-  isInviteLink,
-  loadPlan,
-  makeGroupInviteLink,
-  makeInviteLink,
-  planFromInviteLink,
-  readGroupInvite,
-  readPastedInvite,
-  rememberGroupInvite,
-  savePlan,
-} from '../lib/planStorage';
-import {
-  deleteSchedule,
-  freeSlotsAround,
-  loadSchedule,
-  saveSchedule,
-} from '../lib/schedule/schedule';
+import { loadPlan, makeGroupInviteLink, makeInviteLink, savePlan } from '../lib/planStorage';
+import { freeSlotsAround } from '../lib/schedule/schedule';
 import type { Schedule } from '../lib/schedule/types';
 import { readJson, removeKey, writeJson } from '../lib/storage';
 import { backendConfigured, errorText, supabase } from '../lib/supabase';
 import { newId, possessive } from '../lib/text';
-import type { Decided, Person, Plan, Spot, StartTime } from '../lib/types';
+import type { Decided, Person, Plan, Spot } from '../lib/types';
+import { useChoice } from './useChoice';
+import { useCloudPlanner, type PlanAction } from './useCloudPlanner';
 import { useDueItems } from './useDueItems';
 import { useForecast } from './useForecast';
-import { useCloudPlanner, type PlanAction } from './useCloudPlanner';
+import { useInvitations } from './useInvitations';
+import { useMyLocation } from './useMyLocation';
 import { goTo, parseRoute } from './useRoute';
-import { useToast } from './useToast';
+import { useSavedSchedule } from './useSavedSchedule';
 import { useStudyPartners } from './useStudyPartners';
+import { useToast } from './useToast';
 
 const USER_KEY = 'studyspot-user';
-const CHOICE_KEY = 'studyspot-choice';
-
-/** What this visitor is looking at. It isn't shared with the group. */
-type Choice = {
-  /** Null means "use the best time". */
-  time: StartTime | null;
-  /** A spot id. Null means "use the spot with the most votes". */
-  spot: string | null;
-  len: number;
-  /** 0 for the next 7 days, 1 for the week after. */
-  week: number;
-};
-const FIRST_CHOICE: Choice = { time: null, spot: null, len: 2, week: 0 };
 
 type Planner = ReturnType<typeof usePlannerState>;
 const PlannerContext = createContext<Planner | null>(null);
@@ -66,58 +42,38 @@ export function usePlanner() {
 
 function usePlannerState() {
   const cloud = useCloudPlanner();
-  const [localPlan, setPlan] = useState(loadPlan);
-  const [demoUser, setUser] = useState(() => readJson<Person>(localStorage, USER_KEY));
-  const [choice, setChoice] = useState(
-    () => readJson<Choice>(sessionStorage, CHOICE_KEY) ?? FIRST_CHOICE,
-  );
-  const [storedSchedule, setStoredSchedule] = useState<{
-    userId?: string;
-    value: Schedule | null;
-  }>(() => ({ value: loadSchedule() }));
-  const [invitation, setInvitation] = useState(planFromInviteLink);
-  const [groupInvite, setGroupInvite] = useState(readGroupInvite);
-  const [actingId, setActingId] = useState('');
-  const [tieBreakerId, setTieBreakerId] = useState('');
-  const weather = useForecast();
-  const due = useDueItems(cloud.user?.id, demoUser?.id, cloud.authReady);
-  const toast = useToast();
-  const { say } = toast;
   const isShared = !!cloud.user;
-  const plan = cloud.snapshot?.plan ?? localPlan;
+  const [localPlan, setPlan] = useState(loadPlan);
+  const savedPlan = cloud.snapshot?.plan ?? localPlan;
+  const plan = useMemo(() => withoutStarterSpots(savedPlan), [savedPlan]);
+
+  // Who is using the app
+  const [guest, setGuest] = useState(() => readJson<Person>(localStorage, USER_KEY));
   const user: Person | null = cloud.user
     ? { id: cloud.user.id, name: String(cloud.user.user_metadata.name || 'You') }
-    : demoUser;
-  const schedule = storedSchedule.userId === cloud.user?.id ? storedSchedule.value : null;
-
-  function setSchedule(value: Schedule | null) {
-    setStoredSchedule({ userId: cloud.user?.id, value });
-  }
-
+    : guest;
   const you = plan.people.find(person => person.id === user?.id) ?? plan.people[0];
-  const studyPartners = useStudyPartners(plan, you.id, isShared);
+  const [actingId, setActingId] = useState('');
   /** Whose hours and votes are being filled in. Usually you. */
   const actor = (!isShared && plan.people.find(person => person.id === actingId)) || you;
 
-  useEffect(() => {
-    setStoredSchedule({ userId: cloud.user?.id, value: loadSchedule(cloud.user?.id) });
-  }, [cloud.user?.id]);
+  const { choice, choose } = useChoice(cloud.groupId);
+  const [tieBreakerId, setTieBreakerId] = useState('');
+  const { schedule, keepSchedule, dropSchedule } = useSavedSchedule(cloud.user?.id);
+  const { invitation, groupInvite, openInvitation, closeInvitation } = useInvitations();
+  const due = useDueItems(cloud.user?.id, guest?.id, cloud.authReady);
+  const studyPartners = useStudyPartners(plan, you.id, isShared);
+  const toast = useToast();
+  const { say } = toast;
+  const { me, findMe, followMe } = useMyLocation(!!user, say);
+  const weather = useForecast(me);
 
   useEffect(() => {
-    setChoice(FIRST_CHOICE);
     setActingId('');
     setTieBreakerId('');
   }, [cloud.groupId]);
 
-  useEffect(() => {
-    const checkForInvite = () => {
-      const plan = planFromInviteLink();
-      if (plan) setInvitation(plan);
-      setGroupInvite(readGroupInvite());
-    };
-    addEventListener('hashchange', checkForInvite);
-    return () => removeEventListener('hashchange', checkForInvite);
-  }, []);
+  // Every change goes one of two ways: to the server for a shared group, or into this browser.
 
   async function changeShared(action: PlanAction, data: Record<string, unknown> = {}) {
     try {
@@ -137,17 +93,14 @@ function usePlannerState() {
     });
   }
 
-  function choose(change: Partial<Choice>) {
-    setChoice(current => {
-      const next = { ...current, ...change };
-      writeJson(sessionStorage, CHOICE_KEY, next);
-      return next;
-    });
+  function rememberGuest(person: Person) {
+    writeJson(localStorage, USER_KEY, person);
+    setGuest(person);
   }
 
-  function rememberUser(person: Person) {
-    writeJson(localStorage, USER_KEY, person);
-    setUser(person);
+  function forgetGuest() {
+    removeKey(localStorage, USER_KEY);
+    setGuest(null);
   }
 
   // Signing in
@@ -169,23 +122,14 @@ function usePlannerState() {
         changes.renamePeople(plan, person => (person.id === first.id ? name : person.name)),
       );
     }
-    rememberUser({ id: first.id, name: name || first.name });
+    rememberGuest({ id: first.id, name: name || first.name });
     continueAfterSignIn();
   }
 
-  async function authenticate(name: string, email: string, password: string, create: boolean) {
-    if (!supabase) throw new Error('Supabase is not configured. See the setup instructions.');
-    const result = create
-      ? await supabase.auth.signUp({
-          email,
-          password,
-          options: { data: { name }, emailRedirectTo: `${location.origin}${location.pathname}` },
-        })
-      : await supabase.auth.signInWithPassword({ email, password });
-    if (result.error) throw result.error;
-    if (!result.data.session) return false;
-    removeKey(localStorage, USER_KEY);
-    setUser(null);
+  /** False means the new account still has to be confirmed by email. */
+  async function authenticate(credentials: account.Credentials) {
+    if (!(await account.signInWithEmail(credentials))) return false;
+    forgetGuest();
     continueAfterSignIn();
     return true;
   }
@@ -199,18 +143,12 @@ function usePlannerState() {
       }
     }
     due.clearGuest();
-    removeKey(localStorage, USER_KEY);
-    setUser(null);
+    forgetGuest();
     goTo('');
   }
 
-  async function saveProfile(name: string, avatar: number, bio: string) {
-    name = name.trim();
-    bio = bio.trim();
-    if (!name || name.length > 20 || !isAvatar(avatar)) {
-      throw new Error('Choose an orange and enter a name between 1 and 20 characters.');
-    }
-    if (bio.length > 300) throw new Error('Keep your bio to 300 characters or fewer.');
+  async function saveProfile(profile: account.Profile) {
+    const { name, avatar, bio } = account.checkProfile(profile);
     if (isShared) {
       await cloud.saveProfile(name, avatar, bio);
     } else {
@@ -219,23 +157,9 @@ function usePlannerState() {
         ...plan,
         people: plan.people.map(other => (other.id === you.id ? person : other)),
       }));
-      rememberUser(person);
+      rememberGuest(person);
     }
     say('Profile saved. Looking good!');
-  }
-
-  async function changePassword(currentPassword: string, password: string) {
-    if (!supabase || !cloud.user?.email) throw new Error('Sign in to change your password.');
-    if (password.length < 8)
-      throw new Error('Use at least eight characters for your new password.');
-    if (currentPassword === password) throw new Error('Choose a different new password.');
-    const verified = await supabase.auth.signInWithPassword({
-      email: cloud.user.email,
-      password: currentPassword,
-    });
-    if (verified.error) throw verified.error;
-    const result = await supabase.auth.updateUser({ password });
-    if (result.error) throw result.error;
   }
 
   // Free hours
@@ -260,8 +184,7 @@ function usePlannerState() {
   async function importSchedule(schedule: Schedule) {
     if (isShared && !(await changeShared('set-free', { slots: freeSlotsAround(schedule) })))
       return false;
-    saveSchedule(schedule, cloud.user?.id);
-    setSchedule(schedule);
+    keepSchedule(schedule);
     setActingId('');
     if (!isShared)
       updatePlan(plan => changes.setFreeSlots(plan, you.id, freeSlotsAround(schedule)));
@@ -270,8 +193,7 @@ function usePlannerState() {
   }
 
   function forgetSchedule() {
-    deleteSchedule(cloud.user?.id);
-    setSchedule(null);
+    dropSchedule();
     say('Schedule removed. Your marked hours stay.');
   }
 
@@ -337,6 +259,13 @@ function usePlannerState() {
 
   // The group
 
+  /** Which buddy someone is: the one they picked, or else their place in the group. */
+  function buddyNumber(person: Person) {
+    if (isAvatar(person.avatar)) return person.avatar;
+    const place = plan.people.findIndex(other => other.id === person.id);
+    return Math.max(0, place);
+  }
+
   async function saveGroup(nameFor: (person: Person) => string, newPersonName: string) {
     if (isShared) return changeShared('rename-self', { name: nameFor(you) || you.name });
     updatePlan(plan => changes.addPerson(changes.renamePeople(plan, nameFor), newPersonName));
@@ -364,13 +293,6 @@ function usePlannerState() {
 
   // Invitations
 
-  function closeInvitation() {
-    if (isInviteLink()) history.replaceState(null, '', '#/when');
-    setInvitation(null);
-    setGroupInvite(null);
-    clearGroupInvite();
-  }
-
   async function joinSharedInvitation() {
     if (!groupInvite) return;
     try {
@@ -387,17 +309,6 @@ function usePlannerState() {
     : makeInviteLink(plan);
   const copyInvitation = () => toast.copyText(inviteLink, 'Invite link copied.');
 
-  /** Opens the same window as clicking a friend's link. False if the text isn't an invite. */
-  function openInvitation(text: string) {
-    const invite = readPastedInvite(text);
-    if (!invite) return false;
-    if ('code' in invite) {
-      rememberGroupInvite(invite.code);
-      setGroupInvite(invite.code);
-    } else setInvitation(invite.plan);
-    return true;
-  }
-
   /** Join as someone already in the plan, or as a new person. */
   function joinInvitation(existing: Person | null) {
     if (isShared) {
@@ -413,7 +324,7 @@ function usePlannerState() {
     }
     savePlan(joined);
     setPlan(joined);
-    rememberUser(person);
+    rememberGuest(person);
     choose({ time: null, spot: null });
     setActingId('');
     closeInvitation();
@@ -448,23 +359,21 @@ function usePlannerState() {
     invitation,
     tieBreakerId,
     breakTieWith: setTieBreakerId,
+    me,
+    findMe,
+    followMe,
     forecast: weather.forecast,
+    forecastIsForMe: weather.isForMe,
     forecastFailed: weather.failed,
     reloadForecast: weather.reload,
     sunTimes: weather.sunTimes,
     toastMessage: toast.message,
     say,
     copyText: toast.copyText,
-    /** Each person's place in the group decides which buddy they are. */
-    buddyNumber: (person: Person) =>
-      isAvatar(person.avatar)
-        ? person.avatar
-        : Math.max(
-            0,
-            plan.people.findIndex(other => other.id === person.id),
-          ),
+    buddyNumber,
     saveProfile,
-    changePassword,
+    changePassword: (current: string, next: string) =>
+      account.changePassword(cloud.user?.email, current, next),
     studyPartners,
     signIn,
     authenticate,
