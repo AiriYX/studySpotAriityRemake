@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
+import { Switch } from '../../components/Switch';
 import { byStart, type BestTime } from '../../lib/bestTimes';
 import { SESSION_LENGTHS } from '../../lib/config';
 import type { Session, StartTime } from '../../lib/types';
@@ -38,13 +39,12 @@ export function BestTimes({ session, bestTimes }: Props) {
     <section className="best" aria-label="Best times">
       <div className="bar">
         <h2>Best times</h2>
-        <div className="switch" role="group" aria-label="How long">
-          {SESSION_LENGTHS.map(len => (
-            <button key={len} aria-pressed={choice.len === len} onClick={() => choose({ len })}>
-              {len} hr
-            </button>
-          ))}
-        </div>
+        <Switch
+          label="How long"
+          options={SESSION_LENGTHS.map(value => ({ value, label: `${value} hr` }))}
+          value={choice.len}
+          onChange={len => choose({ len })}
+        />
         {bestTimes.length > FEW && (
           <button className="text" onClick={() => setShowMore(!showMore)}>
             {showMore ? 'Fewer times' : 'More times'}

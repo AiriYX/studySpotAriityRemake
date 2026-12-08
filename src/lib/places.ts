@@ -35,10 +35,10 @@ export const isSamePlace = (spot: Spot, place: Place) =>
   spot.name.toLowerCase() === place.name.toLowerCase() &&
   Math.hypot(spot.lat - place.lat, spot.lng - place.lng) < 0.003;
 
-/** Hides your exact spot from the place search: about 100 meters. */
-const roughly = ({ lat, lng }: LatLng): LatLng => ({
-  lat: Math.round(lat * 1000) / 1000,
-  lng: Math.round(lng * 1000) / 1000,
+/** Hides your exact spot from other services. 3 decimals is about 100 meters, 2 is about 1 km. */
+export const roughly = ({ lat, lng }: LatLng, decimals = 3): LatLng => ({
+  lat: Number(lat.toFixed(decimals)),
+  lng: Number(lng.toFixed(decimals)),
 });
 
 const SAME_REGION_METERS = 80_000;

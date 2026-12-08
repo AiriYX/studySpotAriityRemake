@@ -1,5 +1,6 @@
 import { Volume1, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { Switch } from '../../components/Switch';
 import { getSoundVolume, playSound, setSoundVolume, SOUNDS, type Sound } from '../../lib/sound';
 
 /** Background sound, with a volume control. It stops when you leave the page. */
@@ -27,13 +28,12 @@ export function SoundPicker({ onChange }: { onChange?: (sound: Sound) => void })
 
   return (
     <>
-      <div className="switch" role="group" aria-label="Background sound">
-        {SOUNDS.map(sound => (
-          <button key={sound} aria-pressed={current === sound} onClick={() => choose(sound)}>
-            {sound === 'Off' ? 'No sound' : sound}
-          </button>
-        ))}
-      </div>
+      <Switch
+        label="Background sound"
+        options={SOUNDS.map(value => ({ value, label: value === 'Off' ? 'No sound' : value }))}
+        value={current}
+        onChange={choose}
+      />
       {current !== 'Off' && (
         <div className="volume">
           <button
