@@ -28,8 +28,8 @@ const Headphones = () => (
 const WinterHat = () => (
   <g>
     <path d="M-46 -22C-44 -66 44 -66 46 -22Z" fill="#8FC3E6" />
-    <rect x="-50" y="-30" width="100" height="15" rx="7.5" fill="#FFFBEF" />
-    <circle cy="-60" r="10" fill="#FFFBEF" />
+    <rect className="hat-trim" x="-50" y="-30" width="100" height="15" rx="7.5" fill="#FFFBEF" />
+    <circle className="hat-trim" cy="-60" r="10" fill="#FFFBEF" />
   </g>
 );
 
