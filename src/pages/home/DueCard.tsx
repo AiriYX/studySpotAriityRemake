@@ -19,7 +19,9 @@ export function DueCard({
     <li className={`mood-${mood}`}>
       <DueFruit mood={mood} />
       <b className="due-left">{shortTimeLeft(item.day)}</b>
-      <span className="due-name">{item.title}</span>
+      <span className="due-name" title={item.title}>
+        {item.title}
+      </span>
       <span className="due-when">
         <span>{item.kind}</span>
         <span>{dateText(item.day)}</span>
